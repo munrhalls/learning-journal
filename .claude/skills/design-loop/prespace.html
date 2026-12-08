@@ -1,0 +1,97 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#fff;overflow:hidden}canvas,iframe{display:block;border:0}</style></head>
+<body><canvas id="c" width="560" height="760" style="width:280px;height:380px"></canvas><iframe id="f" src="/" style="width:280px;height:380px"></iframe>
+<script>
+// The pre-space state lives here. Edit and re-render; nothing else holds it.
+// Slot: n name, c colour, L scene layers (svg class), tf {s: scale, x: target centre x px, c:1 = grow about the centre, else the bottom edge stays}, rect 0|1 = heading|body box.
+// g:1 = ground (the river frame the others sit on). GAP = least clear px (css) between unrelated slots.
+// need {w}: least width (css px) the component needs to look good by itself; the report flags any slot under it.
+// HS/BS = heading/body px size in the target. Percent = share of the 280x380 floor.
+const CH=[
+ {n:'Sweep',g:1,c:[108,142,191],L:['BGblanket','BGCaveLine','BGblanketOutline']},
+ {n:'Title',c:[232,163,61],L:['BGTitleLayerLine','AppTitle']},
+ {n:'Moon',need:{w:56},c:[242,227,107],L:['BGCircle']},
+ {n:'Moon support',g:1,c:[194,122,214],L:['BGClepsidreBridgeway','BGUpholderConnectorXer']},
+ {n:'Star cave',need:{w:26},c:[63,191,159],L:['BGanimStarDots']},
+ {n:'Heading',c:[150,200,80],L:[],rect:0},
+ {n:'Body',c:[190,160,110],L:[],rect:1},
+ {n:'Stair cave',need:{w:40},c:[232,99,111],L:['BGCaveLineFill','BGCaveSteps','BGCaveDots']}];
+const S=2,W=280,H=380,PW=W*S,PH=H*S,N=PW*PH;let CSS='';
+const img=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+const b64=async u=>{const b=await(await fetch(u)).blob();return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})};
+async function load(d,n){const s=d.querySelector('svg.'+n);if(!s)return null;const q=s.cloneNode(true);
+ q.setAttribute('xmlns','http://www.w3.org/2000/svg');q.setAttribute('width',W);q.setAttribute('height',H);
+ const st=document.createElementNS('http://www.w3.org/2000/svg','style');st.textContent=CSS;q.insertBefore(st,q.firstChild);
+ try{return await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(q)))}catch(e){return null}}
+function mask(ims,m){const o=document.createElement('canvas');o.width=PW;o.height=PH;const x=o.getContext('2d');
+ if(m)x.setTransform(...m);for(const i of ims)if(i)x.drawImage(i,0,0,PW,PH);
+ const a=x.getImageData(0,0,PW,PH).data,r=new Uint8Array(N);for(let i=0;i<N;i++)r[i]=a[i*4+3]>40;return r}
+function bigBox(m){const seen=new Uint8Array(N);let best=null,bn=0;
+ for(let s=0;s<N;s++){if(!m[s]||seen[s])continue;const st=[s];seen[s]=1;let n=0,x0=PW,x1=0,y0=PH,y1=0;const L=[];
+  while(st.length){const i=st.pop(),x=i%PW,y=(i-x)/PW;n++;L.push(i);if(x<x0)x0=x;if(x>x1)x1=x;if(y>y1)y1=y;if(y<y0)y0=y;
+   for(const j of [i-1,i+1,i-PW,i+PW])if(j>=0&&j<N&&m[j]&&!seen[j]&&Math.abs((j%PW)-x)<2){seen[j]=1;st.push(j)}}
+  if(n>bn){bn=n;best={cx:(x0+x1)/2,by:y1,cy:(y0+y1)/2,L}}}
+ return best}
+f.onload=()=>setTimeout(async()=>{
+ let css=await(await fetch('/css/site.css')).text();
+ for(const u of new Set([...css.matchAll(/url\(["']?([^)"']+\.woff2)["']?\)/g)].map(m=>m[1])))css=css.split(u).join(await b64('/fonts/'+u.split('/').pop()));
+ CSS=css;const d=f.contentDocument,own0=new Int8Array(N).fill(-1),of={};CH.forEach((h,k)=>(h.L||[]).forEach(n=>of[n]=k));
+ for(const e of d.querySelectorAll('svg.SVG')){const n=[...e.classList].find(c=>c in of);if(n===undefined)continue;
+  const m=mask([await load(d,n)],null),hh=CH[of[n]];hh.m=hh.m||new Uint8Array(N);for(let i=0;i<N;i++)if(m[i]){own0[i]=of[n];hh.m[i]=1}}
+ const own=Int8Array.from(own0);
+ CH.forEach((h,k)=>{if(!h.tf)return;const R0=new Uint8Array(N);for(let i=0;i<N;i++)if(own0[i]===k)R0[i]=1;
+  const b=bigBox(R0),R=new Uint8Array(N);for(const i of b.L){R[i]=1;own[i]=0}
+  const s=h.tf.s,o2=document.createElement('canvas');o2.width=PW;o2.height=PH;const x2=o2.getContext('2d'),id=x2.createImageData(PW,PH);
+  for(let i=0;i<N;i++)if(R[i])id.data.set([0,0,0,255],i*4);x2.putImageData(id,0,0);
+  const t=document.createElement('canvas');t.width=PW;t.height=PH;const tx=t.getContext('2d');const ay=h.tf.c?b.cy:b.by;tx.setTransform(s,0,0,s,h.tf.x*S-s*b.cx,ay-s*ay);tx.drawImage(o2,0,0);
+  const a=tx.getImageData(0,0,PW,PH).data;h.m=new Uint8Array(N);for(let i=0;i<N;i++)if(a[i*4+3]>110){own[i]=k;h.m[i]=1}});
+const art=d.querySelector('.Category__item'),h1=art.querySelector('h1'),rest=[...art.children].filter(e=>e!==h1);
+ const ink=els=>{let l=1e9,t=1e9,r=0,b=0;for(const el of els){const w=d.createTreeWalker(el,4);let n;while(n=w.nextNode()){if(!n.nodeValue.trim())continue;const g=d.createRange();g.selectNodeContents(n);for(const q of g.getClientRects()){l=Math.min(l,q.left);t=Math.min(t,q.top);r=Math.max(r,q.right);b=Math.max(b,q.bottom)}}}return[l,t,r,b]};
+ const box=()=>{const a=ink([h1]),c=ink(rest);return[[a[0],a[1],a[2],Math.min(a[3],H)],[c[0],c[1],c[2],Math.min(c[3],H)]]};
+ const HS=16,BS=14,LEFT='41%';
+ const cm=d.querySelector('.ContentManager');cm.style.left=LEFT;h1.style.fontSize=HS+'px';h1.style.lineHeight='1.3';for(const e of rest){e.style.lineHeight='1.5';e.style.fontSize=BS+'px';e.style.margin=BS+'px 0'}
+ const prop=box();cm.style.left='';h1.removeAttribute('style');for(const e of rest)e.removeAttribute('style');
+ CH.forEach((h,k)=>{if(h.rect===undefined)return;const [x0,y0,x1,y1]=prop[h.rect];h.box=[x0,y0,x1,y1];
+  h.m=new Uint8Array(N);for(let y=Math.round(y0*S);y<Math.round(y1*S);y++)for(let x=Math.round(x0*S);x<Math.round(x1*S);x++){own[y*PW+x]=k;h.m[y*PW+x]=1}});
+ // CRAMP REPORT: independent slot masks (no single-owner), pairwise overlap and clear gap, plus the river-label lane.
+ const dt=m=>{const q=new Float32Array(N);for(let i=0;i<N;i++)q[i]=m[i]?0:1e9;
+  for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=y*PW+x;let v=q[i];if(x>0)v=Math.min(v,q[i-1]+1);if(y>0){v=Math.min(v,q[i-PW]+1);if(x>0)v=Math.min(v,q[i-PW-1]+1.414);if(x<PW-1)v=Math.min(v,q[i-PW+1]+1.414)}q[i]=v}
+  for(let y=PH-1;y>=0;y--)for(let x=PW-1;x>=0;x--){const i=y*PW+x;let v=q[i];if(x<PW-1)v=Math.min(v,q[i+1]+1);if(y<PH-1){v=Math.min(v,q[i+PW]+1);if(x<PW-1)v=Math.min(v,q[i+PW+1]+1.414);if(x>0)v=Math.min(v,q[i+PW-1]+1.414)}q[i]=v}
+  return q};
+ const lane=new Uint8Array(N);{const ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg'),pp=document.createElementNS(ns,'path');
+  sv.style.cssText='position:absolute;width:0;height:0';document.body.appendChild(sv);sv.appendChild(pp);
+  const gs=[...d.querySelectorAll('.RiverLabel')];pp.setAttribute('d',gs[0].getAttribute('style').match(/path\('([^']+)'\)/)[1]);
+  const bb=gs.map(g=>g.querySelector('text').getBBox()),tw=Math.max(...bb.map(b=>b.width)),by0=bb[0].y,bh=bb[0].height,L=pp.getTotalLength();
+  for(let s=L*0.08;s<=L*0.58;s+=2){const q=pp.getPointAtLength(s);
+   for(let y=Math.max(0,Math.round((q.y+by0)*S));y<Math.min(PH,Math.round((q.y+by0+bh)*S));y++)for(let x=Math.max(0,Math.round((q.x-5)*S));x<Math.min(PW,Math.round((q.x+12+tw)*S));x++)lane[y*PW+x]=1}}
+ for(const h of CH)if(!h.tf&&h.rect===undefined){h.m=new Uint8Array(N);const k=CH.indexOf(h);for(let i=0;i<N;i++)if(own0[i]===k)h.m[i]=1;const e=new Uint8Array(N);for(let i=2*PW;i<N-2*PW;i++){const x=i%PW;if(x>1&&x<PW-2&&h.m[i]&&h.m[i-1]&&h.m[i+1]&&h.m[i-2]&&h.m[i+2]&&h.m[i-PW]&&h.m[i+PW]&&h.m[i-2*PW]&&h.m[i+2*PW])e[i]=1}h.m=e}// visible part only, hairlines dropped: what is hidden behind another layer or is 2px thin cannot crowd anything
+ const GAP=12,iss=[],dts=CH.map(h=>dt(h.m));
+ const cnt0=m=>{let n=0;for(let i=0;i<N;i++)if(m[i])n++;return n};
+ for(let a=0;a<CH.length;a++)for(let b=a+1;b<CH.length;b++){const A=CH[a],B=CH[b];if(A.g&&B.g)continue;const pair=(A.n+'|'+B.n);if((A.g||B.g)&&A.rect===undefined&&B.rect===undefined)continue;
+  let ov=0,ox=0,oy=0,mn=1e9,mx=0,my=0;for(let i=0;i<N;i++)if(B.m[i]){const dd=dts[a][i];if(dd===0){ov++;ox+=i%PW;oy+=(i/PW)|0}if(dd<mn){mn=dd;mx=i%PW;my=(i/PW)|0}}
+  if(/Moon\|Title|Title\|Moon/.test(pair)){if(ov>60)iss.push({t:'Moon covers Title',x:ox/ov/S,y:oy/ov/S});continue}if(ov>20)iss.push({t:A.n+' x '+B.n+' overlap',x:ox/ov/S,y:oy/ov/S});else if(mn/S<GAP-0.5)iss.push({t:A.n+' x '+B.n+' gap '+(mn/S).toFixed(0)+'px',x:mx/S,y:my/S})}
+ for(const h of CH){if(h.g||h.rect===undefined&&!/cave/.test(h.n))continue;let ov=0,ox=0,oy=0;for(let i=0;i<N;i++)if(h.m[i]&&lane[i]){ov++;ox+=i%PW;oy+=(i/PW)|0}
+  if(h.rect!==undefined?ov>40:ov/cnt0(h.m)>0.08)iss.push({t:'labels cross '+h.n+' '+Math.round(ov/cnt0(h.m)*100)+'%',x:ox/ov/S,y:oy/ov/S})}
+ for(const h of CH)if(h.need){let l=PW,rr=0;for(let i=0;i<N;i++)if(h.m[i]){const x=i%PW;if(x<l)l=x;if(x>rr)rr=x}const wpx=(rr-l)/S;
+  if(wpx<h.need.w)iss.push({t:h.n+' too small '+Math.round(wpx)+'px < '+h.need.w+'px',x:(l+rr)/2/S,y:300})}
+ const cnt=CH.map(()=>0);for(let i=0;i<N;i++)if(own[i]>=0)cnt[own[i]]++;
+ const edge=new Uint8Array(N);for(let y=0;y<PH-1;y++)for(let x=0;x<PW-1;x++){const i=y*PW+x;if(own[i]!==own[i+1]||own[i]!==own[i+PW])edge[i]=1}
+ const ctx=c.getContext('2d'),im=ctx.createImageData(PW,PH);
+ for(let i=0;i<N;i++){let r=255,g=255,b=255;if(own[i]>=0)[r,g,b]=CH[own[i]].c;
+  if(edge[i])r=g=b=34;im.data.set([r,g,b,255],i*4)}
+ ctx.putImageData(im,0,0);
+ ctx.setTransform(S,0,0,S,0,0);ctx.font='600 9px sans-serif';ctx.textBaseline='middle';ctx.lineJoin='round';
+ const halo=(t,x,y,al)=>{ctx.textAlign=al;ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeText(t,x,y);ctx.fillStyle='#111';ctx.fillText(t,x,y)};
+ const out=CH.map((h,k)=>{let best=0,bx=0,by=0;if(h.box){const[a,b,c2,d2]=h.box;return{h,py:(b+d2)/2,px:(a+c2)/2,share:cnt[k]/N*100}}
+  for(let y=18;y<PH-18;y++){let run=0,st=0;for(let x=0;x<PW;x++){if(own[y*PW+x]===k){if(!run)st=x;run++;if(run>best){best=run;bx=st+run/2;by=y}}else run=0}}
+  return{h,py:by/S,px:Math.min(W-16,Math.max(16,bx/S)),share:cnt[k]/N*100}});
+ for(const e of out){e.t=e.share.toFixed(1)+'%';e.tw=ctx.measureText(e.t).width;halo(e.t,e.px,e.py,'center')}
+ const sorted=[...out].sort((a,b)=>a.py-b.py);let last=-99;for(const e of sorted){e.ly=Math.max(e.py,last+15);last=e.ly}
+ for(const e of sorted){ctx.strokeStyle='#222';ctx.lineWidth=1;const x0=e.px+e.tw/2+3,xe=Math.max(x0+8,200);ctx.beginPath();ctx.moveTo(x0,e.py);ctx.lineTo(xe,e.py);ctx.lineTo(xe+10,e.ly);ctx.lineTo(W-1,e.ly);ctx.stroke();halo(e.h.n,W-3,e.ly<14?e.ly+7:e.ly-7,'right')}
+ ctx.textAlign='left';ctx.font='700 8px sans-serif';iss.forEach((e,i)=>{ctx.strokeStyle='#e00';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(e.x,e.y,7,0,7);ctx.stroke();
+  ctx.fillStyle='#e00';ctx.fillText(String(i+1),e.x+8,e.y-6);ctx.fillText((i+1)+' '+e.t,104,290+i*10)});
+ if(!iss.length){ctx.fillStyle='#0a0';ctx.fillText('0 cramped',104,262)}
+ document.title=out.map(e=>e.h.n+' '+e.t).join('|');
+},300);
+</script></body></html>

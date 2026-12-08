@@ -1,0 +1,40 @@
+# Mobile portrait: design reference
+
+Each PNG is one screen at 280 x 380 CSS px, exported at 2x (560 x 760 px). 280 x 380 is the smallest screen the site supports; larger sizes scale from it.
+`index.png` shows every screen on one sheet, one column per theme.
+
+Look: black field, white field, cream seam `#f5e6c8`, amber `#ffb000`. No other palette.
+Titles in the screens are placeholders; text in the reading screens is lorem ipsum.
+
+## Rules that hold on every inner screen
+- Top bar: quiet back ("‹" plus the parent's name) on the left; magnifier (search) on the far right. The entry screen also has a home icon beside the magnifier.
+- The large bold title sits under the bar and is the top of the hierarchy. The bar is small and muted.
+- Back is one level up. Home returns to the landing from any depth.
+- Titles wrap to 2 lines in lists, then end with "...". In the entry itself the title wraps in full and is never cut.
+- A chevron means "expand in place" (down = collapsed, up = open). A forward arrow means "opens a screen".
+
+## 01-landing
+- `01-landing.png`: the mobile landing. Topics on the black side, dated journal entries on the white side, cream divider with the consolidate / decide arrows and the I / AI circles.
+- `02-landing-tap-target.png`: a whole topic row is one tap target. Tapping the text or the arrow does the same thing.
+
+## 02-consolidations
+- `01-topic-entries.png`: after tapping a topic. Numbered entries, newest first. Numbers are stable; entries are never revised, so there is no "updated" date.
+- `02-topic-entries-long-titles.png`: long titles wrap to 2 lines, then "...". The number stays at the top of its row.
+- `03-entry-reading.png`: an entry. Number and title, published date, cream body text, white subheads for each section.
+- `04-entry-reading-end.png`: the end of an entry. "Newer" and "Older" rows (44px tall) lead to the neighbouring entries.
+- `05-entry-reading-long-title.png`: a long title wraps in full and pushes the rest down.
+
+## 03-learning-journal
+- `01-months.png`: after tapping Learning journal. Newest month open by default, older months collapsed with their entry counts.
+- `02-month-long-scrolled.png`: a month with many entries (25). The month row stays pinned and carries "all months".
+- `03-month-long-end.png`: the end of that list. The other months follow so readers can find them.
+- `04-all-months.png`: after tapping "all months". The open month collapses and every month is a row. Tapping a month opens it and closes the others.
+
+## 04-search
+- `01-search-empty.png`: search field and a one-line hint.
+- `02-search-results.png`: consolidations and journal entries in one list. Each row has a label (type and topic or date), the title in amber, and a one-line snippet with the match in bold white.
+- `03-search-results-long-titles.png`: titles wrap to 2 lines, then "...".
+
+## Not designed yet
+- A dated journal entry's reading screen (it would reuse the entry screen on the white field).
+- Where search is reached from on the landing.
