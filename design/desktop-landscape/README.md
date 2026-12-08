@@ -31,7 +31,7 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 - `01-search-empty.png`, `02-search-results.png`.
 
 ## 04-learning-journal
-- `01-months-and-entry.png`, `02-month-long-scrolled-and-entry.png` (pinned month row with "all months"), `03-all-months-nothing-selected.png`.
+- `01-months-and-entry.png`, `02-month-long-scrolled-and-entry.png` (pinned month row with "all months"), `03-all-months-latest-open.png`.
 
 ## Not designed here yet
 - Hover and keyboard-focus states, keyboard shortcuts for search, long-title variants and the landing tap-target marking.

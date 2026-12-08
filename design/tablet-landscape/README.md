@@ -33,7 +33,7 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 ## 04-learning-journal
 - `01-months-and-entry.png`: months and entries on the left, the open journal entry on the right.
 - `02-month-long-scrolled-and-entry.png`: a 25-entry month, scrolled; pinned month row with "all months".
-- `03-all-months-nothing-selected.png`: all months listed, right pane empty ("Select an entry to read it here").
+- `03-all-months-latest-open.png`: all months listed; with nothing selected the right pane shows the latest entry.
 
 ## Not designed here yet
 - Long-title variants and the landing tap-target marking.
