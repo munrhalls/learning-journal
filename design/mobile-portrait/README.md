@@ -16,6 +16,15 @@ Titles in the screens are placeholders; text in the reading screens is lorem ips
 ## 01-landing
 - `01-landing.png`: the mobile landing. Topics on the black side, dated journal entries on the white side, cream divider with the consolidate / decide arrows and the I / AI circles.
 - `02-landing-tap-target.png`: a whole topic row is one tap target. Tapping the text or the arrow does the same thing.
+- `03-landing-journey.png`: the approved landing with the Journey corner. A black cosmos wedge sits under the seam end, bounded by the seam and a hand-flowed cream branch. A narrow white vertical sinusoid strip carries the word "Journey" in small black bold letters. The "decide" arrow is lifted and aims at the L of "Learning journal". The dated list and the "Learning journal" row are centred in the white space. This replaces `01-landing.png` as the landing to build.
+  - **BUILD NOTE (not part of the design)**
+    - **Target:** the 46 white star dots inside the black wedge of `03-landing-journey.png` (`<g id="stars">` in `public/index.html`).
+    - **Motion:** the stars move up, in a 3D parallax effect.
+    - **Layers:** far r 0.6, opacity .55, slowest (20 dots); mid r 0.8, opacity .8, medium (17); near r 1.05, opacity 1, fastest (9). Speed grows with size.
+    - **Wrap:** a star leaving the top re-enters at the bottom. Clip to the wedge.
+    - **Still:** the strip and its letters do not move; stars pass behind them.
+    - **Keep:** no star touches the strip, the cream lines or the frame edge; no clumps.
+    - **Other:** a faint twinkle is allowed; with reduced motion, show the still.
 
 ## 02-consolidations
 - `01-topic-entries.png`: after tapping a topic. Numbered entries, newest first. Numbers are stable; entries are never revised, so there is no "updated" date.
