@@ -50,7 +50,8 @@ Step 4, every iteration, every repo. Each is yes/no; fix any "no" before replyin
 2. **Gaps.** For each element you place or move, measure its smallest gap to the nearest element, line or edge on each side; move it if any gap is smaller than the gaps between the other elements, or if opposite sides differ by more than 2×.
 3. **Dependents.** After editing an element, recompute everything attached to it (heads, labels, clips, aim points) from the new numbers, and diff to confirm only the intended elements changed.
 4. **Literal.** Check the result against every explicit instruction, including answers to your questions; if one can't be met well, build it at its best fit, never a substitute.
-5. **Builder notes.** Put builder notes (motion, behaviour) on the canvas, each marked "build note", linked by a leader line to one named target, complete without other notes. On approval, copy each into the design-reference folder beside its screen, naming the screen file and element.
+5. **Holistic.** In this order: (1) **Whole.** State the space (device size, aspect ratio, portrait or landscape) and read the whole screen's hierarchy, balance and whitespace. (2) **Scope.** Pick one target or one layer (one factor across the screen, such as relative sizes) and name it. (3) **Relate.** Set each of its values relative to its neighbours (inheriting their stroke, curve, ends, colour, radius), its surrounding whitespace, and the whole, including the screen edges. Compare each value to that source's number. A value related to none of them is invented, so fix it. Checks 1 to 3 are how. Then re-read the whole: a fix judged only locally fails.
+6. **Builder notes.** Put builder notes (motion, behaviour) on the canvas, each marked "build note", linked by a leader line to one named target, complete without other notes. On approval, copy each into the design-reference folder beside its screen, naming the screen file and element.
 
 
 ## Canvas
