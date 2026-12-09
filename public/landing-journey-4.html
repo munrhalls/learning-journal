@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sandbox</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; }
+  svg { display: block; width: 280px; height: 380px; font-family: sans-serif; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 280 380" width="280" height="380">
+  <defs>
+    <clipPath id="L"><circle cx="120" cy="175" r="20"/></clipPath>
+    <clipPath id="W"><path d="M0,372 C30,340 70,300 85,250 S120,200 132,176 S180,120 200,90 S255,40 280,0 L280,380 L0,380 Z"/></clipPath>
+    <clipPath id="K"><path d="M0,372 C30,340 70,300 85,250 S120,200 132,176 S180,120 200,90 S255,40 280,0 L0,0 Z"/></clipPath>
+    <g id="dn" fill="none" stroke="currentColor" stroke-width="1.5"><rect x=".75" y=".75" width="14" height="14" rx="4"/><path d="M4.5,6.5 L7.75,10 L11,6.5"/></g>
+    <g id="fw" fill="none" stroke="currentColor" stroke-width="1.5"><rect x=".75" y=".75" width="14" height="14" rx="4"/><path d="M6.5,4.5 L10,7.75 L6.5,11"/></g>
+    <g id="up" fill="none" stroke="currentColor" stroke-width="1.5"><rect x=".75" y=".75" width="14" height="14" rx="4"/><path d="M4.5,9.5 L7.75,6 L11,9.5"/></g>
+  </defs>
+  <rect width="280" height="380" fill="#fff"/>
+  <path d="M0,372 C30,340 70,300 85,250 S120,200 132,176 S180,120 200,90 S255,40 280,0 L0,0 Z" fill="#000"/>
+  <path d="M259.5,139.6 C251.4,116.4 233.4,94 199.4,64.8" fill="none" stroke="#000" stroke-width="4.5" clip-path="url(#W)"/>
+  <g clip-path="url(#K)" fill="#fff" stroke="#fff" stroke-width="1.5">
+    <path d="M259.5,139.6 C251.4,116.4 233.4,94 199.4,64.8" fill="none" stroke-width="4.5"/>
+    <polygon points="190.3,57 202.7,61 196.1,68.6" stroke="none"/>
+  </g>
+  <path id="T" d="M195,54.7 C239.5,91 260,118 267.3,146.7" fill="none"/>
+  <text font-size="10" font-weight="900" letter-spacing=".5" fill="#000"><textPath href="#T" startOffset="33">consolidate</textPath></text>
+  <path d="M16,270 C21,283 46,297.8 70,312.2" fill="none" stroke="#fff" stroke-width="4.5" clip-path="url(#K)"/>
+  <g clip-path="url(#W)" fill="#000" stroke="#000" stroke-width="4.5">
+    <path d="M16,270 C21,283 46,297.8 70,312.2" fill="none"/>
+    <polygon points="79.4,317.9 66.7,316.1 71.9,307.5" stroke="none"/>
+  </g>
+  <path id="U" d="M21.3,268.0 C24.7,279.0 48.8,293.1 72.8,307.5" fill="none"/>
+  <text font-size="10" font-weight="900" letter-spacing=".5" fill="#fff"><textPath href="#U" startOffset="5">decide</textPath></text>
+  <!-- Journey corner, 1e: arrow lifted 8px, branch leaves the seam higher, whole wedge a notch bigger -->
+  <clipPath id="J"><path d="M49.3,315.6 C60,318 72,323 76,336 S88,362 95,388 L0,388 L0,372 Z"/></clipPath>
+  <path d="M49.3,315.6 C60,318 72,323 76,336 S88,362 95,388 L0,388 L0,372 Z" fill="#000"/>
+  <g clip-path="url(#J)"><circle cx="91.8" cy="325.9" r="1.05" fill="#fff" opacity="1"/><circle cx="42.0" cy="367.5" r="1.05" fill="#fff" opacity="1"/><circle cx="16.2" cy="332.9" r="1.05" fill="#fff" opacity="1"/><circle cx="90.7" cy="340.8" r="1.05" fill="#fff" opacity="1"/><circle cx="5.3" cy="351.9" r="1.05" fill="#fff" opacity="1"/><circle cx="77.1" cy="376.3" r="1.05" fill="#fff" opacity="1"/><circle cx="28.1" cy="319.2" r="1.05" fill="#fff" opacity="1"/><circle cx="47.5" cy="349.0" r="1.05" fill="#fff" opacity="1"/><circle cx="68.7" cy="361.7" r="1.05" fill="#fff" opacity="1"/><circle cx="42.7" cy="336.7" r="0.8" fill="#fff" opacity="0.8"/><circle cx="93.2" cy="353.1" r="0.8" fill="#fff" opacity="0.8"/><circle cx="6.8" cy="375.9" r="0.8" fill="#fff" opacity="0.8"/><circle cx="3.9" cy="319.7" r="0.8" fill="#fff" opacity="0.8"/><circle cx="22.4" cy="363.9" r="0.8" fill="#fff" opacity="0.8"/><circle cx="25.1" cy="373.9" r="0.8" fill="#fff" opacity="0.8"/><circle cx="3.5" cy="340.9" r="0.8" fill="#fff" opacity="0.8"/><circle cx="95.1" cy="362.1" r="0.8" fill="#fff" opacity="0.8"/><circle cx="37.0" cy="347.2" r="0.8" fill="#fff" opacity="0.8"/><circle cx="78.6" cy="318.8" r="0.8" fill="#fff" opacity="0.8"/><circle cx="15.7" cy="368.3" r="0.8" fill="#fff" opacity="0.8"/><circle cx="36.3" cy="355.7" r="0.8" fill="#fff" opacity="0.8"/><circle cx="63.6" cy="331.9" r="0.8" fill="#fff" opacity="0.8"/><circle cx="6.9" cy="327.2" r="0.8" fill="#fff" opacity="0.8"/><circle cx="70.7" cy="349.2" r="0.8" fill="#fff" opacity="0.8"/><circle cx="27.3" cy="331.0" r="0.8" fill="#fff" opacity="0.8"/><circle cx="16.8" cy="320.5" r="0.8" fill="#fff" opacity="0.8"/><circle cx="17.6" cy="377.2" r="0.6" fill="#fff" opacity="0.55"/><circle cx="68.6" cy="339.8" r="0.6" fill="#fff" opacity="0.55"/><circle cx="32.1" cy="362.8" r="0.6" fill="#fff" opacity="0.55"/><circle cx="16.7" cy="343.3" r="0.6" fill="#fff" opacity="0.55"/><circle cx="64.5" cy="344.0" r="0.6" fill="#fff" opacity="0.55"/><circle cx="10.6" cy="344.2" r="0.6" fill="#fff" opacity="0.55"/><circle cx="50.2" cy="376.7" r="0.6" fill="#fff" opacity="0.55"/><circle cx="52.1" cy="364.9" r="0.6" fill="#fff" opacity="0.55"/><circle cx="29.6" cy="351.7" r="0.6" fill="#fff" opacity="0.55"/><circle cx="66.7" cy="374.9" r="0.6" fill="#fff" opacity="0.55"/><circle cx="33.6" cy="372.2" r="0.6" fill="#fff" opacity="0.55"/><circle cx="81.8" cy="328.2" r="0.6" fill="#fff" opacity="0.55"/><circle cx="75.3" cy="354.5" r="0.6" fill="#fff" opacity="0.55"/><circle cx="37.8" cy="376.2" r="0.6" fill="#fff" opacity="0.55"/><circle cx="24.4" cy="356.0" r="0.6" fill="#fff" opacity="0.55"/><circle cx="50.0" cy="358.2" r="0.6" fill="#fff" opacity="0.55"/><circle cx="97.2" cy="370.8" r="0.6" fill="#fff" opacity="0.55"/><circle cx="78.8" cy="362.7" r="0.6" fill="#fff" opacity="0.55"/><circle cx="97.7" cy="318.1" r="0.6" fill="#fff" opacity="0.55"/><circle cx="43.7" cy="357.7" r="0.6" fill="#fff" opacity="0.55"/></g>
+  <polygon points="53.3,314 53.0,315 52.8,316 52.6,317 52.5,318 52.4,319 52.2,320 52.0,321 51.8,322 51.6,323 51.4,324 51.2,325 50.9,326 50.7,327 50.5,328 50.4,329 50.2,330 50.1,331 50.1,332 50.0,333 50.0,334 50.0,335 50.1,336 50.1,337 50.2,338 50.4,339 50.5,340 50.7,341 50.9,342 51.2,343 51.4,344 51.7,345 52.0,346 52.2,347 52.5,348 52.8,349 53.2,350 53.5,351 53.8,352 54.0,353 54.3,354 54.6,355 54.8,356 55.1,357 55.3,358 55.5,359 55.6,360 55.8,361 55.9,362 55.9,363 56.0,364 56.0,365 56.0,366 55.9,367 55.9,368 55.8,369 55.6,370 55.5,371 55.3,372 55.1,373 54.8,374 54.6,375 54.3,376 54.0,377 53.8,378 53.5,379 53.2,380 52.8,381 52.5,382 52.2,383 52.0,384 51.7,385 51.4,386 51.2,387 50.9,388 58.9,388 59.2,387 59.4,386 59.7,385 60.0,384 60.2,383 60.5,382 60.8,381 61.2,380 61.5,379 61.8,378 62.0,377 62.3,376 62.6,375 62.8,374 63.1,373 63.3,372 63.5,371 63.6,370 63.8,369 63.9,368 63.9,367 64.0,366 64.0,365 64.0,364 63.9,363 63.9,362 63.8,361 63.6,360 63.5,359 63.3,358 63.1,357 62.8,356 62.6,355 62.3,354 62.0,353 61.8,352 61.5,351 61.2,350 60.8,349 60.5,348 60.2,347 60.0,346 59.7,345 59.4,344 59.2,343 58.9,342 58.7,341 58.5,340 58.4,339 58.2,338 58.1,337 58.1,336 58.0,335 58.0,334 58.0,333 58.1,332 58.1,331 58.2,330 58.4,329 58.5,328 58.7,327 58.9,326 59.2,325 59.5,324 59.8,323 60.1,322 60.5,321 60.9,320 61.3,319 61.8,318 62.3,317 62.8,316 63.0,315 63.3,314" fill="#fff" clip-path="url(#J)"/>
+  <path d="M49.3,316 C60,318 72,323 76,336 S88,362 95,388" fill="none" stroke="#f5e6c8" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M0,372 C30,340 70,300 85,250 S120,200 132,176 S180,120 200,90 S255,40 280,0" fill="none" stroke="#f5e6c8" stroke-width="6.5" stroke-linecap="round"/>
+  <g font-size="4.7" font-weight="900" text-anchor="middle" fill="#000"><text x="54.7" y="328.7">J</text><text x="54.0" y="336.2">o</text><text x="54.9" y="343.7">u</text><text x="57.0" y="351.2">r</text><text x="59.1" y="358.7">n</text><text x="60.0" y="366.2">e</text><text x="59.3" y="373.7">y</text></g>
+  <g fill="#ffb000" font-size="14">
+    <text x="12" y="28" font-size="16" font-weight="bold">Evolving consolidations</text>
+    <text x="36" y="54">learning how to learn</text>
+    <text x="36" y="76">general effectiveness</text>
+    <text x="36" y="98">data structures</text>
+    <text x="36" y="120">system design</text>
+    <text x="36" y="142">UX design</text>
+    <text x="36" y="203">testing</text>
+    <text x="36" y="225">building</text>
+    <text x="36" y="247">AI</text>
+  </g>
+  <g color="#ffb000">
+    <use href="#fw" x="14" y="191"/>
+    <use href="#fw" x="14" y="213"/>
+    <use href="#fw" x="14" y="42"/>
+    <use href="#fw" x="14" y="64"/>
+    <use href="#fw" x="14" y="86"/>
+    <use href="#fw" x="14" y="108"/>
+    <use href="#fw" x="14" y="130"/>
+    <use href="#fw" x="14" y="235"/>
+  </g>
+  <use href="#up" x="248" y="337" color="#000"/>
+  <circle cx="120" cy="175" r="20" fill="#ffb000"/>
+  <circle cx="140" cy="175" r="20" fill="#fff"/>
+  <circle cx="140" cy="175" r="20" fill="#f5e6c8" clip-path="url(#L)"/>
+  <g font-size="12" font-weight="bold" text-anchor="middle" fill="#000">
+    <text x="108" y="179">I</text>
+    <text x="150" y="179">AI</text>
+  </g>
+  <g fill="#666" font-size="10">
+    <text x="116" y="230">Dec 7, 2026</text>
+    <text x="116" y="270">Dec 3, 2026</text>
+    <text x="116" y="310">Nov 28, 2026</text>
+  </g>
+  <g fill="#000" font-size="13">
+    <text x="116" y="244">Latest journal title</text>
+    <text x="116" y="284">Second journal title</text>
+    <text x="116" y="324">Third journal title</text>
+    <text x="118" y="350" font-size="16" font-weight="bold">Learning journal</text>
+  </g>
+</svg>
+</body>
+</html>
