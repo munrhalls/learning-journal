@@ -25,6 +25,7 @@ Titles in the screens are placeholders; text in the reading screens is lorem ips
     - **Still:** the strip and its letters do not move; stars pass behind them.
     - **Keep:** no star touches the strip, the cream lines or the frame edge; no clumps.
     - **Other:** a faint twinkle is allowed; with reduced motion, show the still.
+- `04-landing-lessons.png`: the approved landing with the Lessons horn added top-right, echoing the Journey corner. A black cosmos wedge branches from the seam on the white side and widens to the right frame edge, bounded by two hand-flowed cream lines. Inside it a white stripe carries the word "Lessons" in small black bold letters. The stripe is the middle half of the wedge, so both its edges follow the cream lines' wobble; it is narrow at the left tip and about 48 wide at the frame edge, and fades to nothing at both ends with fine bristle lines that converge on the tip at the left and flare out at the right. The word sits on the stripe's centreline, 2 px above the middle. The arrow stays where it was; the wedge sits over its tail. This replaces `03-landing-journey.png` as the landing to build, and is the default mobile design. More refinements are expected, and the other device sizes follow after them.
 
 ## 02-consolidations
 - `01-topic-entries.png`: after tapping a topic. Numbered entries, newest first. Numbers are stable; entries are never revised, so there is no "updated" date.
