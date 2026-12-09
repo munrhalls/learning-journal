@@ -34,13 +34,24 @@ A target is one thematic device size and mode with its own cumulative canvas and
 1. **Spec.** On "Done", the whole spec for the round is `annotated.png` (their drawing over the image) plus `notes.txt` (exact text of every note, with x,y in page px), read only from the data folder `annotate.sh` printed in step 5 (it ends in `/<target>`), never from the annotate data directory by guessing a folder. Read both. Prefer `notes.txt` for wording and the PNG for what each mark points at. If `annotated.png` is missing or stale, say "not saved" and re-print the link; never act on an older image. A pasted screenshot or one line of direction is also a full spec; the target is the one in play.
 2. **Edit** in place. A mark on a frame edits the real page behind that frame. A mark on a pre-space (only if the target's canvas has one) edits the pre-space state file (slot sizes, scales, heading and body px). No changelog, no status labels, no "ok" gates. Trust the annotation over the prose. Visual only.
 3. **Look** (silent): render, view the PNG, fix what you broke. Never post it or mention it.
-4. **Gate** (silent): run the proofs the binding names for what you touched; fix red before replying. If the binding names no proof, the cramp report is the gate, and only once slots map to real elements.
+4. **Gate** (silent): run the proofs the binding names for what you touched, then the "Gate checks" below; fix red before replying. If the binding names no proof, the cramp report is the gate, and only once slots map to real elements.
 5. **Canvas:** copy the target's canvas page to the temporary page the binding names, inside the directory the shot server actually serves. Run the shot on that page at the target's canvas size (from the binding; css px; grow the height if frames were added), scale 2. View the PNG. A blank canvas is a broken binding: say which frame, slot or fetch missed, and stop. Do not read the painter to explain it. Then delete the temporary page (the binding names every copy) and run `~/work/global/annotate/annotate.sh <png> <target>`. It prints `data: <folder>` and the link `http://localhost:<port>/<target>`; keep both (step 1 reads from that folder). Never set the annotate port by hand. Put the PNG outside the repo.
 6. **Reply:** a couple of terse lines naming what changed (what moved, what broke a minimum), then the target's link as the last line and the only link. Questions: max 2, only if truly blocked.
 
 The user opens the link, draws and dictates, presses Ctrl+S and says "Done". The canvas is one image at 100% zoom (one image px per screen px), pinned top-left like a sidebar, the rest of the canvas empty for drawing; a large target's canvas is bigger than the screen and the owner pans. If the tool is broken, say so and expect a pasted screenshot.
 
 Canvas port and data: the annotate script keys one server, one port in the range it owns (47000 to 47999), and one data folder to this repo's git toplevel; each target is a subfolder of that data folder. Two sessions in the same repo still share them: read `annotated.png` right after "Done" and check its time.
+
+## Gate checks
+
+Step 4, every iteration, every repo. Each is yes/no; fix any "no" before replying. Source: the universal procedure, `~/work/referenceable-skills/my own/design-loop.md`; change it there first.
+
+1. **Relate.** When something is judged "a bit too much or too little", or you add an element, name the neighbour it relates to (the nearest same-kind element, else the one its role ties it to), derive each attribute as a ratio of it, set it there, and check it is within about 1.2×. Attributes you weren't told to change equal the neighbour's.
+2. **Gaps.** For each element you place or move, measure its smallest gap to the nearest element, line or edge on each side; move it if any gap is smaller than the gaps between the other elements, or if opposite sides differ by more than 2×.
+3. **Dependents.** After editing an element, recompute everything attached to it (heads, labels, clips, aim points) from the new numbers, and diff to confirm only the intended elements changed.
+4. **Literal.** Check the result against every explicit instruction, including answers to your questions; if one can't be met well, build it at its best fit, never a substitute.
+5. **Builder notes.** Put builder notes (motion, behaviour) on the canvas, each marked "build note", linked by a leader line to one named target, complete without other notes. On approval, copy each into the design-reference folder beside its screen, naming the screen file and element.
+
 
 ## Canvas
 
@@ -99,6 +110,8 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 **Slots.** None. This repo has no scene layers and no `.Category__item` yet. `prespace.html` is the reference painter and its `CH` list still holds slots from another site: empty it before using the pre-space. It hard-codes a 280 x 380 frame.
 
 **Gate.** No proofs in this repo. The cramp report is the gate once slots map to real elements.
+
+**Design reference.** `design/<target>/README.md`, one section per screen folder. An approved screen gets its still, a bullet, and its build notes there.
 
 **Saved stills.** `design/<target>/`, byte for byte; do not redraw them. Self-check the mobile-portrait landing against `design/mobile-portrait/01-landing/01-landing.png`.
 
