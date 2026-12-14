@@ -22,6 +22,7 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 
 ## 01-landing
 - `01-landing.png`: the landscape landing.
+- `02-landing-journey-lessons-arrows.png`: the landing with the approved mobile-portrait design carried over: the Journey corner (cosmos wedge with the word) at the seam's bottom end, the Lessons horn branching from the seam on the white side, and the two redrawn arrows (thick curved shaft, rounded head, word inside, faded tail, colour change under the divider). Drawn by hand for this frame: the Journey wedge sits at the seam's bottom end (smaller than on the phone portrait), the Lessons horn branches from the seam on the white side and runs off the right edge, the consolidate arrow runs left along the top, and the decide arrow rises above the Journey wedge so its head clears it. The dated list moved 10 px right to leave room. This replaces `01-landing.png` as the landing to build. A first pass at this size: review it on the canvas.
 
 ## 02-consolidations
 - `01-topic-entries.png`: after tapping a topic. Numbered entries, newest first; all 7 fit.

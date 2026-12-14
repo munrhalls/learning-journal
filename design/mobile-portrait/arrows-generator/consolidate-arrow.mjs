@@ -1,7 +1,7 @@
 import fs from 'fs';
 const f='/home/jan/work/projects/learning-journal/public/index.html';
 let s=fs.readFileSync(f,'utf8');
-const W=16.25, FS=8.2, LS=.3, HW=32, HL=21, T0=0, SEAMPAD=7.5;
+const W=16.25, FS=8.2, LS=.3, HW=32, HL=22.4, T0=0, SEAMPAD=7.5;
 let P=[[259.5,139.6],[251.7,116.15],[233.7,93.75],[199.4,64.8]]; // curvature +5%
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 const sub=(P,t)=>{const a=lerp(P[0],P[1],t),b=lerp(P[1],P[2],t),c=lerp(P[2],P[3],t),d=lerp(a,b,t),e=lerp(b,c,t);return [lerp(d,e,t),e,c,P[3]];};
@@ -44,6 +44,14 @@ const ext=(Q,e=3)=>{const t=tan(1);return [Q[0],Q[1],[Q[2][0]+t[0]*e/2,Q[2][1]+t
 const th=tan(1), uh=up(1), B=P[3];
 const tip=[B[0]+th[0]*HL,B[1]+th[1]*HL];
 const c1=[B[0]-uh[0]*HW/2,B[1]-uh[1]*HW/2], c2=[B[0]+uh[0]*HW/2,B[1]+uh[1]*HW/2];
+const headSVG=(col,nv)=>{ // tip radius 25% under the barb radius; barbs keep the divider's end radius
+ const RB=3.25,RT=RB*.75,V=[tip,c1,c2],Rs=[RT,RB,RB],un=(a,b)=>unit([b[0]-a[0],b[1]-a[1]]);
+ let dd='';
+ V.forEach((p,i)=>{const u1=un(p,V[(i+2)%3]),u2=un(p,V[(i+1)%3]),h=Math.acos(u1[0]*u2[0]+u1[1]*u2[1])/2,r=Rs[i],k=r/Math.tan(h),
+  s=[p[0]+u1[0]*k,p[1]+u1[1]*k],e=[p[0]+u2[0]*k,p[1]+u2[1]*k],cr=(-u1[0])*u2[1]-(-u1[1])*u2[0];
+  dd+=`${i?'L':'M'}${s.map(f2)} A${r},${r} 0 0 ${cr>0?1:0} ${e.map(f2)} `;});
+ return `<path d="${dd}Z" stroke="none"/>`;};
+
 // text: reversed spine, baseline shifted by -.32*FS along glyph-up (centres the word in the shaft)
 const rev=[P[3],P[2],P[1],P[0]];
 const tp=rev.map((p,i)=>{const u=up(1-i/3);return [p[0]-u[0]*.32*FS,p[1]-u[1]*.32*FS];});
@@ -51,7 +59,7 @@ const startOff=f2((total-aCross)+SEAMPAD);
 const out=`<!-- Consolidate arrow: thick curved shaft, black on the white side, white head on the black side; the tail dissolves in strips that fade at different lengths, cut straight; the word sits inside, white. -->
   <defs>${defs}</defs>
   <g clip-path="url(#W)" fill="none" stroke-width="${f2(W/n+.1)}">${strips}<path d="${path(ext(solid))}" stroke="#000" stroke-width="${W}"/></g>
-  <g clip-path="url(#K)" fill="#fff"><path d="${path(ext(P))}" fill="none" stroke="#fff" stroke-width="${W}"/><polygon points="${[tip,c1,c2].map(p=>p.map(f2)).join(' ')}"/></g>
+  <g clip-path="url(#K)" fill="#fff"><path d="${path(ext(P))}" fill="none" stroke="#fff" stroke-width="${W}"/>${headSVG('#fff',uh)}</g>
   <path id="AT" d="${path(tp)}" fill="none"/>
   <text font-size="${FS}" font-weight="900" letter-spacing="${LS}" fill="#fff"><textPath href="#AT" startOffset="${startOff}">consolidate</textPath></text>`;
 const a=s.indexOf('<path d="M259.5,139.6 C251.4,116.4 233.4,94 199.4,64.8" fill="none" stroke="#000"');
