@@ -38,13 +38,21 @@ const solid=sub(P,tAt(Lmax));
 const ext=(Q,e=3)=>{const t=tan(1);return [Q[0],Q[1],[Q[2][0]+t[0]*e/2,Q[2][1]+t[1]*e/2],[Q[3][0]+t[0]*e,Q[3][1]+t[1]*e]];};
 const th=tan(1),nh=nrm(1),B=P[3],tip=[B[0]+th[0]*HL,B[1]+th[1]*HL];
 const c1=[B[0]-nh[0]*HW/2,B[1]-nh[1]*HW/2],c2=[B[0]+nh[0]*HW/2,B[1]+nh[1]*HW/2];
+const headSVG=(col,nv)=>{ // tip radius 25% under the barb radius; barbs keep the divider's end radius
+ const RB=3.25,RT=RB*.75,V=[tip,c1,c2],Rs=[RT,RB,RB],un=(a,b)=>unit([b[0]-a[0],b[1]-a[1]]);
+ let dd='';
+ V.forEach((p,i)=>{const u1=un(p,V[(i+2)%3]),u2=un(p,V[(i+1)%3]),h=Math.acos(u1[0]*u2[0]+u1[1]*u2[1])/2,r=Rs[i],k=r/Math.tan(h),
+  s=[p[0]+u1[0]*k,p[1]+u1[1]*k],e=[p[0]+u2[0]*k,p[1]+u2[1]*k],cr=(-u1[0])*u2[1]-(-u1[1])*u2[0];
+  dd+=`${i?'L':'M'}${s.map(f2)} A${r},${r} 0 0 ${cr>0?1:0} ${e.map(f2)} `;});
+ return `<path d="${dd}Z" stroke="none"/>`;};
+
 // text: reads tail -> head; glyph-up is the right-hand side, so the baseline sits .32*FS on the left of the spine
 const tp=P.map((p,i)=>{const u=nrm(i/3);return [p[0]+u[0]*.32*FS,p[1]+u[1]*.32*FS];});
 const mid=f2(Lmax+(aCross-SEAMPAD-Lmax)/2);
 const out=`<!-- Decide arrow: mirror of the consolidate arrow. Thick curved shaft, white on the black side, black head on the white side; the tail dissolves in strips cut straight; the word sits inside, black. -->
   <defs>${defs}</defs>
   <g clip-path="url(#K)" fill="none" stroke-width="${f2(W/n+.1)}">${strips}<path d="${path(solid)}" stroke="#fff" stroke-width="${W}"/></g>
-  <g clip-path="url(#W)" fill="#000"><path d="${path(ext(P))}" fill="none" stroke="#000" stroke-width="${W}"/><polygon points="${[tip,c1,c2].map(p=>p.map(f2)).join(' ')}"/></g>
+  <g clip-path="url(#W)" fill="#000"><path d="${path(ext(P))}" fill="none" stroke="#000" stroke-width="${W}"/>${headSVG('#000',nh)}</g>
   <path id="DT" d="${path(tp)}" fill="none"/>
   <text font-size="${FS}" font-weight="900" letter-spacing="${LS}" fill="#000" text-anchor="middle"><textPath href="#DT" startOffset="${mid}">decide</textPath></text>`;
 const a=s.indexOf('<path d="M16,270 C21,283 46,297.8 70,312.2" fill="none" stroke="#fff" stroke-width="4.5"');

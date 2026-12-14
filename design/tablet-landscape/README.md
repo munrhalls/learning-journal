@@ -22,6 +22,7 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 
 ## 01-landing
 - `01-landing.png`: the landscape landing.
+- `02-landing-journey-lessons-arrows.png`: the landing with the approved mobile-portrait design carried over: the Journey corner (cosmos wedge with the word) at the seam's bottom end, the Lessons horn branching from the seam on the white side, and the two redrawn arrows (thick curved shaft, rounded head, word inside, faded tail, colour change under the divider). The mobile-landscape composition mapped to 960 x 600; sizes scale with the divider (12 px). This replaces `01-landing.png` as the landing to build. A first pass at this size: review it on the canvas.
 
 ## 02-consolidations
 - `01-topic-and-entry.png`: the topic's entries on the left, the selected entry on the right.

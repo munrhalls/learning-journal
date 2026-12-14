@@ -22,6 +22,7 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 
 ## 01-landing
 - `01-landing.png`: the landing redrawn for 600 x 960, with the consolidate / decide arrows and the I / AI circles.
+- `02-landing-journey-lessons-arrows.png`: the landing with the approved mobile-portrait design carried over: the Journey corner (cosmos wedge with the word) at the seam's bottom end, the Lessons horn branching from the seam on the white side, and the two redrawn arrows (thick curved shaft, rounded head, word inside, faded tail, colour change under the divider). The mobile-portrait composition mapped to 600 x 960; sizes scale with the divider (12 px). The decide tail is trimmed 14 px so it clears the AI row. This replaces `01-landing.png` as the landing to build. A first pass at this size: review it on the canvas.
 
 ## 02-consolidations
 - `01-topic-entries.png`: after tapping a topic. Numbered entries, newest first.
