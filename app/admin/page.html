@@ -47,11 +47,12 @@
   button.primary { color: #fff; background: #1a5fb4; border-color: #1a5fb4; }
   button:disabled { opacity: 0.5; cursor: default; }
   #status-line { min-height: 1.4em; margin: 12px 0; }
-  #list { list-style: none; padding: 0; margin: 0; }
-  #list li + li { margin-top: 6px; }
-  #list button { display: block; width: 100%; text-align: left; }
-  #list button span { display: block; }
+  #list, #orphans { list-style: none; padding: 0; margin: 0; }
+  #list li + li, #orphans li + li { margin-top: 6px; }
+  #list button, #orphans button { display: block; width: 100%; text-align: left; }
+  #list button span, #orphans button span { display: block; }
   .row-meta { font-size: 0.9rem; opacity: 0.8; }
+  .muted { opacity: 0.7; }
   .cat-add { display: flex; gap: 8px; }
   .cat-add input { flex: 1; min-width: 0; margin-top: 0; }
   #cats { list-style: none; padding: 0; margin: 0; }
@@ -87,6 +88,7 @@
   <div class="actions">
     <button type="submit" id="save" class="primary">Save</button>
     <button type="button" id="new">New</button>
+    <button type="button" id="delete-post" hidden>Delete post</button>
   </div>
 </form>
 
@@ -105,6 +107,10 @@
   </div>
 </form>
 <ul id="cats"></ul>
+
+<h2>Orphans</h2>
+<ul id="orphans"></ul>
+<p id="orphans-empty" class="muted"></p>
 
 <h2>Posts</h2>
 <ul id="list"></ul>
@@ -130,6 +136,9 @@
   var catName = document.getElementById("cat-name");
   var catAddBtn = document.getElementById("cat-add");
   var catList = document.getElementById("cats");
+  var deleteBtn = document.getElementById("delete-post");
+  var orphanList = document.getElementById("orphans");
+  var orphanEmpty = document.getElementById("orphans-empty");
 
   var currentId = null;
   var sections = [];
@@ -152,6 +161,7 @@
   function setBusy(busy) {
     isBusy = busy;
     saveBtn.disabled = busy;
+    deleteBtn.disabled = busy;
     publishBtn.disabled = busy;
     catAddBtn.disabled = busy;
     catControls.forEach(function (control) {
@@ -252,6 +262,7 @@
 
   function fillForm(post) {
     currentId = post.id == null ? null : post.id;
+    deleteBtn.hidden = currentId == null;
     idInput.value = currentId == null ? "" : String(currentId);
     titleInput.value = post.title || "";
     dateInput.value = post.date || today();
@@ -289,11 +300,44 @@
     });
   }
 
+  function renderOrphans(posts) {
+    orphanList.textContent = "";
+    orphanEmpty.textContent = posts.length === 0 ? "No orphans." : "";
+    posts.forEach(function (post) {
+      var li = document.createElement("li");
+      var button = document.createElement("button");
+      button.type = "button";
+      button.addEventListener("click", function () {
+        fillForm(post);
+      });
+
+      var title = document.createElement("span");
+      title.className = "row-title";
+      title.textContent = post.title;
+
+      var meta = document.createElement("span");
+      meta.className = "row-meta";
+      meta.textContent = post.date + " · " + post.status + " · /p/" + post.slug;
+
+      button.appendChild(title);
+      button.appendChild(meta);
+      li.appendChild(button);
+      orphanList.appendChild(li);
+    });
+  }
+
+  function loadOrphans() {
+    return api("/api/orphans").then(function (posts) {
+      renderOrphans(Array.isArray(posts) ? posts : []);
+    });
+  }
+
   function loadList() {
     return api("/api/posts")
       .then(function (posts) {
         renderList(Array.isArray(posts) ? posts : []);
       })
+      .then(loadOrphans)
       .catch(showError);
   }
 
@@ -426,6 +470,23 @@
 
   newBtn.addEventListener("click", function () {
     resetForm();
+  });
+
+  deleteBtn.addEventListener("click", function () {
+    if (currentId == null) return;
+    if (!window.confirm("Delete this post permanently?")) return;
+    setBusy(true);
+    setMessage("Deleting…");
+    api("/api/posts/" + encodeURIComponent(String(currentId)), "DELETE")
+      .then(function () {
+        resetForm();
+        setMessage("Deleted");
+        return loadList();
+      })
+      .catch(showError)
+      .finally(function () {
+        setBusy(false);
+      });
   });
 
   publishBtn.addEventListener("click", function () {
