@@ -36,5 +36,20 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 - `02-month-long-scrolled-and-entry.png`: a 25-entry month, scrolled; pinned month row with "all months".
 - `03-all-months-latest-open.png`: all months listed; with nothing selected the right pane shows the latest entry.
 
+## 07-arrows
+The click-through screens carried from `../mobile-portrait/07-arrows`. Same rules (field follows the arrow head, amber tappable on black, bold black on white, Back returns to the landing). Two panes like this size's own topic and journal screens: the list on the left (340 px, with the title and a 2 px cream hairline), the selected item's reading on the right, the first row selected (tinted, with a 4 px left edge: amber on black, black on white). About screens are one centred column like this size's search screens. Text is placeholder.
+- `01-consolidations.png`: after tapping the consolidate arrow. Black. Every consolidation, newest first: muted topic and date, amber number and title.
+- `02-decisions.png`: after tapping the decide arrow. White. Decisions, newest first: muted date and bold black title; the reason is in the reading.
+
+## 08-corners
+- `01-lessons.png`: after tapping the Lessons horn. Black. Short amber sentences (up to 2 lines) with a muted "from topic, number" line; each opens its source entry.
+- `02-journey.png`: after tapping the Journey corner. Black. A white hand-flowed strip with amber dots; a muted date and amber title beside each dot.
+
+## 09-orbs
+- `01-about-me.png`: after tapping the I orb. Black. A 64 px amber orb with the I beside "About me", a cream hairline, cream body text, white bold subheads.
+- `02-about-ai.png`: after tapping the AI orb. White. A cream orb with "AI" beside "About AI", black text and subheads.
+
+The theme numbers match the mobile-portrait folders; there is no `06` here because the tap map is a mobile-portrait reference only.
+
 ## Not designed here yet
 - Long-title variants and the landing tap-target marking.
