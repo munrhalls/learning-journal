@@ -2,19 +2,20 @@
 // No I/O here. The caller decides where the files go.
 
 import { isPublishable } from "../store/predicates.mjs";
+import {
+  CONSOLIDATIONS_HREF,
+  CONSOLIDATIONS_PATH,
+  postHref,
+  sectionHref,
+  sectionPath,
+} from "../store/urls.mjs";
+import { orderPosts, sectionViews } from "./views.mjs";
+
+export { orderPosts } from "./views.mjs";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-// Newest first: date descending (YYYY-MM-DD compares as a string), then id descending (numeric).
-// Returns a new array; the input is not changed.
-export function orderPosts(posts) {
-  return [...posts].sort((x, y) => {
-    if (x.date !== y.date) return x.date < y.date ? 1 : -1;
-    return y.id - x.id;
-  });
-}
-
-// Returns Map<path, contents> for every publishable post plus the index page.
+// Returns Map<path, contents> for every page of the site. Drafts and orphans appear nowhere.
 export function build(snapshot, templates) {
   const { sections, posts } = snapshot;
 
@@ -25,11 +26,63 @@ export function build(snapshot, templates) {
     }
   }
 
-  const ordered = orderPosts(publishable);
+  const { lists, consolidations } = sectionViews(snapshot);
   const files = new Map();
-  files.set("index.html", templates.index({ posts: ordered }));
-  for (const post of ordered) {
-    files.set(`p/${post.slug}.html`, templates.post(post));
+
+  const nav = [
+    { href: CONSOLIDATIONS_HREF, label: "Consolidations" },
+    ...lists.filter(({ section }) => section.kind === "category").map(({ section }) => navItem(section)),
+    ...lists.filter(({ section }) => section.kind === "page").map(({ section }) => navItem(section)),
+  ];
+  files.set("index.html", templates.index({ posts: orderPosts(publishable), nav }));
+
+  files.set(
+    CONSOLIDATIONS_PATH,
+    templates.consolidations({
+      rows: consolidations.map(({ post, number, section }) => ({
+        href: postHref(post),
+        title: post.title,
+        number,
+        categoryName: section.name,
+        date: post.date,
+      })),
+    }),
+  );
+
+  for (const { section, rows } of lists) {
+    files.set(
+      sectionPath(section),
+      templates.list({
+        title: section.name,
+        back: { href: "/", label: "Home" },
+        rows: rows.map((row) => ({ href: postHref(row.post), title: row.post.title, number: row.number })),
+      }),
+    );
   }
+
+  for (const { section, rows } of lists) {
+    for (const row of rows) {
+      files.set(
+        `p/${row.post.slug}.html`,
+        templates.post({
+          post: row.post,
+          number: row.number,
+          back: { href: sectionHref(section), label: section.name },
+          newer: refOrNull(row.newer),
+          older: refOrNull(row.older),
+        }),
+      );
+    }
+  }
+
   return files;
+}
+
+function navItem(section) {
+  return { href: sectionHref(section), label: section.name };
+}
+
+function refOrNull(ref) {
+  if (!ref) return null;
+  return { href: postHref(ref.post), title: ref.post.title, number: ref.number };
 }
