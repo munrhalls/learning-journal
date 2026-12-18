@@ -28,10 +28,13 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 - `01-topic-entries.png`: after tapping a topic. Numbered entries, newest first.
 - `02-entry-reading.png`: an entry. Number and title, published date, cream body text, white subheads.
 - `03-entry-reading-end.png`: the end of an entry, "Newer" and "Older" rows.
+- `04-topic-entries-long-titles.png`: long titles wrap to 2 lines, then "..."; the number stays on the top line of its row.
+- `05-entry-reading-long-title.png`: a long title wraps in full and pushes the rest down.
 
 ## 03-search
 - `01-search-empty.png`: search field and a one-line hint.
 - `02-search-results.png`: consolidations and journal entries in one list.
+- `03-search-results-long-titles.png`: titles wrap to 2 lines, then "..."; the snippet stays on one line.
 
 ## 04-learning-journal
 - `01-months.png`: newest month open, older months collapsed with counts.
@@ -57,4 +60,4 @@ The click-through screens carried from `../mobile-portrait/07-arrows`. Same rule
 The theme numbers match the mobile-portrait folders; there is no `06` here because the tap map is a mobile-portrait reference only.
 
 ## Not designed here yet
-- Long-title variants, the landing tap-target marking and the scrolled-to-end view of the month list. They follow the phone rules.
+- the landing tap-target marking and the scrolled-to-end view of the month list. They follow the phone rules.
