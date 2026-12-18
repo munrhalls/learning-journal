@@ -1,6 +1,12 @@
 import { escapeHtml } from "./escape.mjs";
 
-export function renderIndex({ posts }) {
+export function renderIndex({ posts, nav = [] }) {
+  const navHtml =
+    nav.length > 0
+      ? `<nav><ul>${nav
+          .map((item) => `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>`)
+          .join("")}</ul></nav>\n`
+      : "";
   const items = posts
     .map((post) => {
       const slug = escapeHtml(post.slug);
@@ -19,7 +25,7 @@ export function renderIndex({ posts }) {
 </head>
 <body>
 <h1>Learning Journal</h1>
-${list}
+${navHtml}${list}
 </body>
 </html>
 `;
