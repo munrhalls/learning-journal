@@ -52,6 +52,12 @@
   #list button { display: block; width: 100%; text-align: left; }
   #list button span { display: block; }
   .row-meta { font-size: 0.9rem; opacity: 0.8; }
+  .cat-add { display: flex; gap: 8px; }
+  .cat-add input { flex: 1; min-width: 0; margin-top: 0; }
+  #cats { list-style: none; padding: 0; margin: 0; }
+  #cats li + li { margin-top: 6px; }
+  .cat-row { display: flex; gap: 8px; align-items: center; }
+  .cat-row input { flex: 1; min-width: 0; margin-top: 0; }
 </style>
 </head>
 <body>
@@ -65,6 +71,9 @@
 
   <label for="date">Date</label>
   <input id="date" name="date" type="date" required>
+
+  <label for="section">Section</label>
+  <select id="section" name="section"></select>
 
   <label for="status">Status</label>
   <select id="status" name="status">
@@ -87,6 +96,16 @@
 
 <p id="status-line" aria-live="polite"></p>
 
+<h2>Categories</h2>
+<form id="cat-new" autocomplete="off">
+  <label for="cat-name">New category</label>
+  <div class="cat-add">
+    <input id="cat-name" name="name" type="text" maxlength="40" required>
+    <button type="submit" id="cat-add">Add</button>
+  </div>
+</form>
+<ul id="cats"></ul>
+
 <h2>Posts</h2>
 <ul id="list"></ul>
 
@@ -99,6 +118,7 @@
   var idInput = document.getElementById("id");
   var titleInput = document.getElementById("title");
   var dateInput = document.getElementById("date");
+  var sectionSelect = document.getElementById("section");
   var statusSelect = document.getElementById("status");
   var bodyInput = document.getElementById("body");
   var saveBtn = document.getElementById("save");
@@ -106,8 +126,16 @@
   var publishBtn = document.getElementById("publish");
   var statusLine = document.getElementById("status-line");
   var list = document.getElementById("list");
+  var catForm = document.getElementById("cat-new");
+  var catName = document.getElementById("cat-name");
+  var catAddBtn = document.getElementById("cat-add");
+  var catList = document.getElementById("cats");
 
   var currentId = null;
+  var sections = [];
+  var orphanOption = null;
+  var catControls = [];
+  var isBusy = false;
 
   function today() {
     return new Date().toLocaleDateString("sv-SE");
@@ -117,9 +145,18 @@
     statusLine.textContent = text;
   }
 
+  function showError(err) {
+    setMessage("Error: " + err.message);
+  }
+
   function setBusy(busy) {
+    isBusy = busy;
     saveBtn.disabled = busy;
     publishBtn.disabled = busy;
+    catAddBtn.disabled = busy;
+    catControls.forEach(function (control) {
+      control.button.disabled = busy || control.edge;
+    });
   }
 
   function api(path, method, payload) {
@@ -145,11 +182,80 @@
     });
   }
 
+  function isCategory(section) {
+    return section.kind === "category";
+  }
+
+  function createOption(value, text) {
+    var option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    return option;
+  }
+
+  function journalId() {
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].key === "journal") return sections[i].id;
+    }
+    return null;
+  }
+
+  function hasSectionOption(value) {
+    for (var i = 0; i < sectionSelect.options.length; i++) {
+      if (sectionSelect.options[i].value === value) return true;
+    }
+    return false;
+  }
+
+  // Selects a section. An id with no section (an orphan) gets one extra option at the top.
+  // A missing id selects the journal section (the default for new posts).
+  function pickSection(sectionId) {
+    if (orphanOption) {
+      sectionSelect.removeChild(orphanOption);
+      orphanOption = null;
+    }
+    var wanted = sectionId == null ? journalId() : sectionId;
+    if (wanted == null) return;
+    var value = String(wanted);
+    if (!hasSectionOption(value)) {
+      orphanOption = createOption(value, "Orphan (section deleted)");
+      sectionSelect.insertBefore(orphanOption, sectionSelect.firstChild);
+    }
+    sectionSelect.value = value;
+  }
+
+  function buildSectionSelect() {
+    sectionSelect.textContent = "";
+    orphanOption = null;
+    var categoryGroup = document.createElement("optgroup");
+    categoryGroup.label = "Categories";
+    var pageGroup = document.createElement("optgroup");
+    pageGroup.label = "Pages";
+    sections.forEach(function (section) {
+      var option = createOption(String(section.id), section.name);
+      if (isCategory(section)) {
+        categoryGroup.appendChild(option);
+      } else if (section.kind === "page") {
+        pageGroup.appendChild(option);
+      }
+    });
+    sectionSelect.appendChild(categoryGroup);
+    sectionSelect.appendChild(pageGroup);
+  }
+
+  function sectionName(sectionId) {
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].id === sectionId) return sections[i].name;
+    }
+    return "ORPHAN";
+  }
+
   function fillForm(post) {
     currentId = post.id == null ? null : post.id;
     idInput.value = currentId == null ? "" : String(currentId);
     titleInput.value = post.title || "";
     dateInput.value = post.date || today();
+    pickSection(post.sectionId);
     statusSelect.value = post.status === "live" ? "live" : "draft";
     bodyInput.value = post.body || "";
   }
@@ -174,7 +280,7 @@
 
       var meta = document.createElement("span");
       meta.className = "row-meta";
-      meta.textContent = post.date + " · " + post.status + " · /p/" + post.slug;
+      meta.textContent = post.date + " · " + post.status + " · /p/" + post.slug + " · " + sectionName(post.sectionId);
 
       button.appendChild(title);
       button.appendChild(meta);
@@ -188,9 +294,107 @@
       .then(function (posts) {
         renderList(Array.isArray(posts) ? posts : []);
       })
-      .catch(function (err) {
-        setMessage("Error: " + err.message);
+      .catch(showError);
+  }
+
+  function rowButton(text, edge, onClick) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.disabled = isBusy || edge;
+    button.addEventListener("click", onClick);
+    catControls.push({ button: button, edge: edge });
+    return button;
+  }
+
+  function renderCategories() {
+    var categories = sections.filter(isCategory);
+    catList.textContent = "";
+    catControls = [];
+    categories.forEach(function (cat, index) {
+      var li = document.createElement("li");
+      li.className = "cat-row";
+
+      var nameInput = document.createElement("input");
+      nameInput.type = "text";
+      nameInput.maxLength = 40;
+      nameInput.value = cat.name;
+      nameInput.setAttribute("aria-label", "Category name");
+
+      var saveCat = rowButton("Save", false, function () {
+        saveCategory(cat, nameInput.value);
       });
+      var up = rowButton("↑", index === 0, function () {
+        moveCategory(index, -1);
+      });
+      up.setAttribute("aria-label", "Move up");
+      var down = rowButton("↓", index === categories.length - 1, function () {
+        moveCategory(index, 1);
+      });
+      down.setAttribute("aria-label", "Move down");
+      var del = rowButton("Delete", false, function () {
+        deleteCategory(cat);
+      });
+
+      li.appendChild(nameInput);
+      li.appendChild(saveCat);
+      li.appendChild(up);
+      li.appendChild(down);
+      li.appendChild(del);
+      catList.appendChild(li);
+    });
+  }
+
+  // Reloads sections (rebuilding the select and the category rows) and the posts list.
+  function loadSections() {
+    return api("/api/sections")
+      .then(function (data) {
+        sections = Array.isArray(data) ? data : [];
+        var keep = sectionSelect.value;
+        buildSectionSelect();
+        pickSection(keep === "" ? null : Number(keep));
+        renderCategories();
+      })
+      .catch(showError);
+  }
+
+  function categoryDone(text) {
+    setMessage(text);
+    return loadSections().then(loadList);
+  }
+
+  function saveCategory(cat, name) {
+    api("/api/sections", "POST", { id: cat.id, name: name.trim() })
+      .then(function () {
+        return categoryDone("Category saved");
+      })
+      .catch(showError);
+  }
+
+  function moveCategory(index, step) {
+    var ids = sections.filter(isCategory).map(function (cat) {
+      return cat.id;
+    });
+    var other = index + step;
+    var moved = ids[index];
+    ids[index] = ids[other];
+    ids[other] = moved;
+    api("/api/sections/order", "POST", { ids: ids })
+      .then(function () {
+        return categoryDone("Category reordered");
+      })
+      .catch(showError);
+  }
+
+  function deleteCategory(cat) {
+    if (!window.confirm("Delete category \"" + cat.name + "\"? Its posts become orphans (hidden from the site).")) {
+      return;
+    }
+    api("/api/sections/" + encodeURIComponent(String(cat.id)), "DELETE")
+      .then(function () {
+        return categoryDone("Category deleted");
+      })
+      .catch(showError);
   }
 
   form.addEventListener("submit", function (event) {
@@ -198,6 +402,7 @@
     var payload = {
       title: titleInput.value,
       date: dateInput.value,
+      sectionId: Number(sectionSelect.value),
       status: statusSelect.value,
       body: bodyInput.value
     };
@@ -213,9 +418,7 @@
         setMessage("Saved #" + post.id + " (" + post.status + ") → /p/" + post.slug);
         return loadList();
       })
-      .catch(function (err) {
-        setMessage("Error: " + err.message);
-      })
+      .catch(showError)
       .finally(function () {
         setBusy(false);
       });
@@ -232,16 +435,24 @@
       .then(function (result) {
         setMessage("Published (" + result.files + " files)");
       })
-      .catch(function (err) {
-        setMessage("Error: " + err.message);
-      })
+      .catch(showError)
       .finally(function () {
         setBusy(false);
       });
   });
 
+  catForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    api("/api/sections", "POST", { name: catName.value.trim() })
+      .then(function () {
+        catName.value = "";
+        return categoryDone("Category added");
+      })
+      .catch(showError);
+  });
+
   resetForm();
-  loadList();
+  loadSections().then(loadList);
 })();
 </script>
 </body>
