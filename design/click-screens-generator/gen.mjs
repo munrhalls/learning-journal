@@ -9,6 +9,12 @@ const SIZES = {
     row:{ pad:16, meta:14, metaLh:18, title:22, titleLh:28, tm:4, reason:17, reasonLh:24 },
     body:{ p:18, plh:29, pmb:18, h2:21, h2lh:28, h2mt:30, h2mb:8, orb:72, orbGap:16, orbLine:14 },
     jr:{ k:22/14 } },
+  'desktop-portrait': { prefix:'desk-', W:720, H:1280, padX:56,
+    bar:{ h:56, font:15, chev:16, mag:22, sw:1.4 }, barW:{ h:48 },
+    h1:{ size:32, lh:42, pb:16, bw:2 }, gap:8, after:18,
+    row:{ pad:16, meta:14, metaLh:18, title:22, titleLh:28, tm:4, reason:17, reasonLh:24 },
+    body:{ p:18, plh:29, pmb:18, h2:21, h2lh:28, h2mt:30, h2mb:8, orb:68, orbGap:16, orbLine:14 },
+    jr:{ k:22/14 } },
 };
 const size = process.argv[2], out = process.argv[3] || new URL('../../public/', import.meta.url).pathname;
 const T = SIZES[size]; if (!T) { console.error('unknown size', size); process.exit(1); }
@@ -45,33 +51,39 @@ ${inner}
 // rows that fit to ~87% of the height, as the mobile screens do
 const fit = (white, rowH) => Math.max(3, Math.floor((T.H * 0.9 - listTop(white)) / rowH));
 const cyc = (a, n) => Array.from({ length: n }, (_, i) => a[i % a.length]);
+const ORD = ['Latest','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth','Thirteenth','Fourteenth'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const back = days => { const d = new Date(Date.UTC(2026, 11, 7 - days)); return { s: `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`, y: `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, 2026` }; };
+const TOPICS = ['data structures','system design','learning how to learn','UX design','general effectiveness','testing','building','AI'];
 const rowT = `.t{font-size:${row.title}px;line-height:${row.titleLh}px;margin:${row.tm}px 0}`;
 // 1 consolidate (black)
 {
-  const pool = [['data structures · Dec 7','7','Latest entry title'],['system design · Dec 5','2','Second entry title'],['learning how to learn · Dec 4','3','Third entry title'],['data structures · Dec 2','6','Sixth entry title'],['UX design · Nov 30','1','First entry title'],['general effectiveness · Nov 27','4','Fourth entry title'],['testing · Nov 24','2','Second entry title'],['building · Nov 20','5','Fifth entry title'],['AI · Nov 17','1','First entry title'],['system design · Nov 12','1','First entry title']];
   const rh = row.pad * 2 + row.metaLh + row.tm * 2 + row.titleLh + 1;
+  const pool = Array.from({ length: 14 }, (_, i) => [`${TOPICS[i % 8]} · ${back(i * 2 + (i ? 1 : 0)).s}`, String(7 - (i % 7)), `${ORD[i]} entry title`]);
   page('consolidate', 'consolidations', false, rowT + `.t{color:${AM}}.t b{display:inline-block;width:24px;text-align:right;margin-right:18px}`,
-    `<h1>Consolidations</h1><div id="c">` + cyc(pool, fit(false, rh)).map(r => `<div class="r"><div class="m">${r[0]}</div><div class="t"><b>${r[1]}</b>${r[2]}</div></div>`).join('') + `</div>`);
+    `<h1>Consolidations</h1><div id="c">` + pool.slice(0, fit(false, rh)).map(r => `<div class="r"><div class="m">${r[0]}</div><div class="t"><b>${r[1]}</b>${r[2]}</div></div>`).join('') + `</div>`);
 }
 // 2 decide (white)
 {
-  const pool = [['Dec 7, 2026','Latest decision title'],['Dec 3, 2026','Second decision title'],['Nov 28, 2026','Third decision title'],['Nov 20, 2026','Fourth decision title'],['Nov 14, 2026','Fifth decision title'],['Nov 6, 2026','Sixth decision title']];
   const rh = row.pad * 2 + row.metaLh + row.tm * 2 + row.titleLh + row.reasonLh + 1;
+  const pool = Array.from({ length: 14 }, (_, i) => [back(i * 4).y, `${ORD[i]} decision title`]);
   page('decide', 'decisions', true, rowT + `.t{color:#000;font-weight:bold}.s{font-size:${row.reason}px;line-height:${row.reasonLh}px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}`,
-    `<h1>Decisions</h1><div id="c">` + cyc(pool, fit(true, rh)).map(r => `<div class="r"><div class="m">${r[0]}</div><div class="t">${r[1]}</div><div class="s">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod</div></div>`).join('') + `</div>`);
+    `<h1>Decisions</h1><div id="c">` + pool.slice(0, fit(true, rh)).map(r => `<div class="r"><div class="m">${r[0]}</div><div class="t">${r[1]}</div><div class="s">Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod</div></div>`).join('') + `</div>`);
 }
 // 3 lessons (black)
 {
-  const pool = [['Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt','data structures · 4'],['Dolor sit amet consectetur','system design · 2'],['Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip','learning how to learn · 3'],['Duis aute irure dolor','UX design · 1'],['Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia','testing · 2'],['Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium','building · 5'],['Nemo enim ipsam voluptatem','AI · 1']];
+  const TX = ['Lorem ipsum dolor sit amet, consectetur adipiscing elit sed do eiusmod tempor incididunt','Dolor sit amet consectetur','Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip','Duis aute irure dolor','Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia','Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium','Nemo enim ipsam voluptatem','Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet','At vero eos et accusamus et iusto odio dignissimos','Temporibus autem quibusdam','Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis','Nam libero tempore'];
+  const w = T.W - 2 * T.padX; let y = listTop(false), rows = '';
+  TX.forEach((t, i) => { const ln = Math.ceil(t.length * row.title * 0.46 / w), hh = row.pad * 2 + ln * row.titleLh + row.tm + row.metaLh + 1; if (rows && y + hh > T.H * 0.9) return; y += hh; rows += `<div class="r"><div class="t">${t}</div><div class="m">from ${TOPICS[i % 8]} · ${7 - (i % 7)}</div></div>`; });
   page('lessons', 'lessons', false, `.t{font-size:${row.title}px;line-height:${row.titleLh}px;color:${AM};margin:0 0 ${row.tm}px}`,
-    `<h1>Lessons</h1><div id="c">` + pool.map(r => `<div class="r"><div class="t">${r[0]}</div><div class="m">from ${r[1]}</div></div>`).join('') + `</div>`);
+    `<h1>Lessons</h1><div id="c">${rows}</div>`);
 }
 // 4 journey (black): strip and dots scale with k = title size / mobile title size
 {
   const k = T.jr.k, pitch = Math.round(50 * k), sx = y => 16 + 3.2 * k * Math.sin(y / (38 * k));
   const n = Math.max(4, Math.floor((T.H * 0.9 - listTop(false)) / pitch));
-  const pool = [['Dec 7, 2026','Latest milestone title'],['Nov 28, 2026','Second milestone title'],['Nov 2, 2026','Third milestone title'],['Oct 14, 2026','Fourth milestone title'],['Sep 3, 2026','Fifth milestone title'],['Aug 12, 2026','Sixth milestone title'],['Jul 1, 2026','Seventh milestone title'],['Jun 9, 2026','Eighth milestone title'],['May 2, 2026','Ninth milestone title']];
-  const ms = cyc(pool, n), hgt = pitch * n;
+  const DT = ['Dec 7, 2026','Nov 28, 2026','Nov 2, 2026','Oct 14, 2026','Sep 3, 2026','Aug 12, 2026','Jul 1, 2026','Jun 9, 2026','May 2, 2026','Mar 18, 2026','Feb 6, 2026','Jan 11, 2026'];
+  const ms = DT.slice(0, n).map((d, i) => [d, `${ORD[i]} milestone title`]), hgt = pitch * n;
   const pts = []; for (let y = 0; y <= hgt - pitch * 0.35; y += 2) pts.push(sx(y).toFixed(1) + ',' + (y + 4));
   const dots = ms.map((m, i) => { const y = i * pitch + Math.round(pitch * 0.2); return `<circle cx="${sx(y).toFixed(1)}" cy="${y}" r="${(4.5 * k).toFixed(1)}" fill="${AM}" stroke="#000" stroke-width="${(2 * k).toFixed(1)}"/>`; }).join('');
   page('journey', 'journey', false,
@@ -80,11 +92,32 @@ const rowT = `.t{font-size:${row.title}px;line-height:${row.titleLh}px;margin:${
 }
 // 5, 6 orbs
 const orb = (fill, t, tc) => `<svg viewBox="0 0 44 44" width="${B.orb}" height="${B.orb}"><circle cx="22" cy="22" r="22" fill="${fill}"/><text x="22" y="${t.length > 1 ? 27.5 : 28}" font-size="${t.length > 1 ? 16 : 18}" font-weight="bold" text-anchor="middle" fill="${tc}" font-family="sans-serif">${t}</text></svg>`;
+// body text blocks, added until the screen is about 82% full (mobile about screens end near 80%; 0.46 em is the measured mean glyph width)
+const BLOCKS = [[null,['Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.']],
+ ['Ut enim ad minim',['Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.','Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.']],
+ ['Excepteur sint',['Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.','Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.']],
+ ['Nemo enim ipsam',['Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos.','Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.']],
+ ['At vero eos',['At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti.','Et harum quidem rerum facilis est et expedita distinctio nam libero tempore, cum soluta nobis est eligendi.']],
+ ['Temporibus autem',['Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint.','Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias.']]];
+function aboutBody(startY) {
+  const w = T.W - 2 * T.padX, lines = t => Math.ceil(t.length * B.p * 0.46 / w);
+  let y = startY, html = '';
+  for (const [h, ps] of BLOCKS) {
+    const add = (h ? Math.max(B.h2mt, B.pmb) - B.pmb + B.h2lh + B.h2mb : 0) + ps.reduce((a, t) => a + lines(t) * B.plh + B.pmb, 0);
+    if (html && y + add > T.H * 0.86) {
+      const one = (h ? Math.max(B.h2mt, B.pmb) - B.pmb + B.h2lh + B.h2mb : 0) + lines(ps[0]) * B.plh + B.pmb;
+      if (h && y + one <= T.H * 0.86) html += `<h2>${h}</h2><p>${ps[0]}</p>`; // last block: heading and its first paragraph only
+      break;
+    }
+    y += add; html += (h ? `<h2>${h}</h2>` : '') + ps.map(t => `<p>${t}</p>`).join('');
+  }
+  return html;
+}
 function about(name, title, white, fill, tx, t) {
   const top = h1Top(white);
   const css = `.hd{position:absolute;left:${T.padX}px;right:${T.padX}px;top:${top}px;display:flex;align-items:center;gap:${B.orbGap}px;padding-bottom:${B.orbLine}px;border-bottom:${h1.bw}px solid ${CR}}.hd h1{position:static;padding:0;border:0}
 #c{top:${top + B.orb + B.orbLine + h1.bw + T.after}px}p{margin:0 0 ${B.pmb}px;font-size:${B.p}px;line-height:${B.plh}px;color:${white ? '#222' : CR}}h2{margin:${B.h2mt}px 0 ${B.h2mb}px;font-size:${B.h2}px;line-height:${B.h2lh}px;color:${white ? '#000' : '#fff'}}`;
-  page(name, title, white, css, `<div class="hd">${orb(fill, tx, '#000')}<h1>${t}</h1></div><div id="c"><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p><h2>Ut enim ad minim</h2><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p><h2>Excepteur sint</h2><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p><p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p><h2>Nemo enim ipsam</h2><p>Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos.</p></div>`);
+  page(name, title, white, css, `<div class="hd">${orb(fill, tx, '#000')}<h1>${t}</h1></div><div id="c">${aboutBody(top + B.orb + B.orbLine + h1.bw + T.after)}</div>`);
 }
 about('about-i', 'about me', false, AM, 'I', 'About me');
 about('about-ai', 'about ai', true, CR, 'AI', 'About AI');
