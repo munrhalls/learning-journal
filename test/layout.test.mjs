@@ -57,6 +57,11 @@ test("renderDocument includes the CSS in a style element", () => {
   assert.ok(html.includes(`<style>${CSS}</style>`));
 });
 
+test("CSS sets the h1 spacing and the sticky header z-index", () => {
+  assert.ok(CSS.includes("h1{margin:10px 12px 0;padding:0 0 4px;"));
+  assert.ok(CSS.includes(".h.bar{position:sticky;top:0;z-index:1;"));
+});
+
 test("renderDocument sets the body class only when given", () => {
   assert.ok(renderDocument({ title: "t", main: "", bodyClass: "cons" }).includes('<body class="cons">'));
   const plain = renderDocument({ title: "t", main: "" });
