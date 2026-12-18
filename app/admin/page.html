@@ -59,7 +59,30 @@
   #cats li + li { margin-top: 6px; }
   .cat-row { display: flex; gap: 8px; align-items: center; }
   .cat-row input { flex: 1; min-width: 0; margin-top: 0; }
+  #image-file { display: none; }
+  .editor { display: grid; gap: 16px; }
+  .editor > div { min-width: 0; }
+  .editor-bar { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
+  .editor-bar label, .editor-bar h2 { margin: 0; font-size: 1rem; }
+  #preview {
+    margin-top: 4px;
+    background: #000;
+    color: #f5e6c8;
+    font: 14px/20px sans-serif;
+    border-radius: 6px;
+    padding: 16px 12px;
+    max-height: 50vh;
+    overflow: auto;
+  }
+  #preview a { color: #ffb000; text-decoration: none; }
+  #preview:empty::before { content: "Your post will appear here."; opacity: .7; }
+  @media (min-width: 960px) {
+    body { max-width: 1120px; }
+    .editor { grid-template-columns: 1fr 1fr; }
+    #body, #preview { height: 45vh; max-height: none; box-sizing: border-box; }
+  }
 </style>
+<!--preview-assets-->
 </head>
 <body>
 <h1>Journal admin</h1>
@@ -82,8 +105,20 @@
     <option value="live">live</option>
   </select>
 
-  <label for="body">Body (Markdown)</label>
-  <textarea id="body" name="body" rows="18"></textarea>
+  <div class="editor">
+    <div>
+      <div class="editor-bar">
+        <label for="body">Body (Markdown)</label>
+        <button type="button" id="add-image">Add image</button>
+        <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp">
+      </div>
+      <textarea id="body" name="body" rows="12" placeholder="Use ## for a heading. Paste a YouTube URL on its own line."></textarea>
+    </div>
+    <div>
+      <div class="editor-bar"><h2 id="preview-label">Live preview</h2></div>
+      <div id="preview" class="entry" role="region" aria-labelledby="preview-label"></div>
+    </div>
+  </div>
 
   <div class="actions">
     <button type="submit" id="save" class="primary">Save</button>
@@ -127,6 +162,9 @@
   var sectionSelect = document.getElementById("section");
   var statusSelect = document.getElementById("status");
   var bodyInput = document.getElementById("body");
+  var preview = document.getElementById("preview");
+  var addImageBtn = document.getElementById("add-image");
+  var imageFile = document.getElementById("image-file");
   var saveBtn = document.getElementById("save");
   var newBtn = document.getElementById("new");
   var publishBtn = document.getElementById("publish");
@@ -160,6 +198,10 @@
 
   function setBusy(busy) {
     isBusy = busy;
+    addImageBtn.disabled = busy;
+    bodyInput.readOnly = busy;
+    newBtn.disabled = busy;
+    list.inert = orphanList.inert = busy;
     saveBtn.disabled = busy;
     deleteBtn.disabled = busy;
     publishBtn.disabled = busy;
@@ -172,7 +214,10 @@
   function api(path, method, payload) {
     var headers = { "X-LJ-Secret": secret };
     var init = { method: method || "GET", headers: headers };
-    if (payload !== undefined) {
+    if (payload instanceof File) {
+      headers["Content-Type"] = payload.type;
+      init.body = payload;
+    } else if (payload !== undefined) {
       headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(payload);
     }
@@ -191,6 +236,56 @@
       });
     });
   }
+
+  var previewTimer;
+  var previewVersion = 0;
+  function refreshPreview() {
+    var version = ++previewVersion;
+    clearTimeout(previewTimer);
+    if (!bodyInput.value) {
+      preview.textContent = "";
+      return;
+    }
+    previewTimer = setTimeout(function () {
+      api("/api/preview", "POST", { body: bodyInput.value })
+        .then(function (result) {
+          if (version !== previewVersion) return;
+          preview.innerHTML = result.html;
+          preview.querySelectorAll("a").forEach(function (link) {
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+          });
+        })
+        .catch(function (err) {
+          if (version === previewVersion) preview.textContent = err.message;
+        });
+    }, 140);
+  }
+
+  bodyInput.addEventListener("input", refreshPreview);
+  addImageBtn.addEventListener("click", function () { imageFile.click(); });
+  imageFile.addEventListener("change", async function () {
+    var file = imageFile.files[0];
+    imageFile.value = "";
+    if (!file || isBusy) return;
+    if (file.size > 20 * 1024 * 1024) return setMessage("Choose an image up to 20 MB.");
+    var start = bodyInput.selectionStart;
+    var end = bodyInput.selectionEnd;
+    setBusy(true);
+    setMessage("Uploading image…");
+    try {
+      var image = await api("/api/images", "POST", file);
+      bodyInput.setRangeText("![](" + image.url + ")", start, end);
+      bodyInput.setSelectionRange(start + 2, start + 2);
+      refreshPreview();
+      setMessage("Image added. Type a description inside the brackets, then Save.");
+    } catch (err) {
+      showError(err);
+    } finally {
+      setBusy(false);
+      bodyInput.focus();
+    }
+  });
 
   function isCategory(section) {
     return section.kind === "category";
@@ -269,6 +364,7 @@
     pickSection(post.sectionId);
     statusSelect.value = post.status === "live" ? "live" : "draft";
     bodyInput.value = post.body || "";
+    refreshPreview();
   }
 
   function resetForm() {
@@ -443,6 +539,7 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
+    if (isBusy) return;
     var payload = {
       title: titleInput.value,
       date: dateInput.value,

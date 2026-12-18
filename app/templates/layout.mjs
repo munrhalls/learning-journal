@@ -1,5 +1,18 @@
 import { escapeHtml } from "./escape.mjs";
 
+export const BODY_CSS = [
+  ".entry h2{margin:20px 0 6px;font-size:15px;line-height:20px;font-weight:bold;color:#fff}",
+  ".entry p{margin:0 0 12px;font-size:14px;line-height:20px}",
+  ".entry{overflow-wrap:anywhere}",
+  ".entry ul,.entry ol{padding-left:22px;font-size:14px;line-height:20px}",
+  ".entry pre{overflow:auto;padding:10px;background:#191919;font-size:13px}",
+  ".entry img{max-width:100%;height:auto;vertical-align:middle}",
+  ".entry .video{display:block;position:relative;width:100%;aspect-ratio:16/9;padding:0;border:0;margin:0 0 12px;background:#191919}",
+  ".entry button.video{cursor:pointer;overflow:hidden}",
+  ".entry .video img{width:100%;height:100%;object-fit:cover}",
+  '.entry button.video::after{content:"▶";position:absolute;inset:0;margin:auto;width:60px;height:44px;background:#000c;color:#ffb000;border-radius:10px;font:22px/44px sans-serif}',
+].join("\n");
+
 export const CSS = [
   "html,body{margin:0;background:#000;font-family:sans-serif;color:#f5e6c8}",
   "html{scrollbar-width:thin;scrollbar-color:#f5e6c8 #000}",
@@ -25,8 +38,7 @@ export const CSS = [
   ".entry{padding:16px 12px 20px}",
   ".entry h1{margin:0 0 4px;padding:0;border:0}",
   ".entry .d{font-size:11px;opacity:.6;margin:0 0 18px}",
-  ".entry h2{margin:20px 0 6px;font-size:15px;line-height:20px;font-weight:bold;color:#fff}",
-  ".entry p{margin:0 0 12px;font-size:14px;line-height:20px}",
+  BODY_CSS,
   ".nav{margin-top:8px;border-top:1.5px solid #f5e6c8}",
   ".nav a{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px}",
   ".nav .l{font-size:11px;color:#f5e6c8;opacity:.6;width:38px}",
@@ -52,7 +64,7 @@ export function renderHeader({ back, home }) {
 }
 
 // main is trusted HTML that the caller has already escaped.
-export function renderDocument({ title, main, bodyClass }) {
+export function renderDocument({ title, main, bodyClass, preconnect }) {
   const bodyAttr = bodyClass ? ` class="${escapeHtml(bodyClass)}"` : "";
   return `<!doctype html>
 <html lang="en">
@@ -60,6 +72,7 @@ export function renderDocument({ title, main, bodyClass }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escapeHtml(title)}</title>
+${preconnect ? `<link rel="preconnect" href="${escapeHtml(preconnect)}">` : ""}
 <style>${CSS}</style>
 </head>
 <body${bodyAttr}>

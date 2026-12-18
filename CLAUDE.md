@@ -1,7 +1,7 @@
 # Learning Journal
 
-Check (the only one): `node --test` (node:test, zero dependencies). Run the admin: `npm start`.
-Code: ES modules (`.mjs`), Node 22, no dependencies, double quotes, semicolons. Tests live in `test/*.test.mjs` using `node:test` and `node:assert/strict`.
+Install once with `npm ci`. Check with `node --test`. Run the admin with `npm start`. Chrome opens in Incognito so previews stay out of the regular disk cache.
+Code: ES modules (`.mjs`), Node 22, markdown-it for safe Markdown and sharp for in-memory WebP, double quotes, semicolons. Tests live in `test/*.test.mjs` using `node:test` and `node:assert/strict`.
 Layout: `app/store` (ContentStore on D1), `app/builder` (pure), `app/publisher`, `app/admin` (node:http server + one HTML page), `app/templates`, `test/`.
 
 Hard constraints (5):

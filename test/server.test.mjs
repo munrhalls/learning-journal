@@ -4,7 +4,7 @@ import http from "node:http";
 import { createAdminServer } from "../app/admin/server.mjs";
 
 const SECRET = "test-secret";
-const PAGE = "<!doctype html><title>admin</title>";
+const PAGE = "<!doctype html><title>admin</title><script></script><!--preview-assets-->";
 const POSTS = [{ id: 1, title: "first" }];
 
 let server;
@@ -53,6 +53,10 @@ const jsonHeaders = (extra = {}) =>
 
 before(async () => {
   store = {
+    async uploadImage(bytes) {
+      storeCalls.push(["uploadImage", bytes]);
+      return { url: "image" };
+    },
     async listPosts() {
       storeCalls.push(["listPosts"]);
       return POSTS;
@@ -93,7 +97,11 @@ beforeEach(() => {
 test("GET /?k=secret serves the page with the CSP header", async () => {
   const res = await call({ path: `/?k=${SECRET}`, headers: { host: `127.0.0.1:${port}` } });
   assert.equal(res.status, 200);
-  assert.equal(res.text, PAGE);
+  assert.ok(res.text.startsWith("<!doctype html><title>admin</title>"));
+  const csp = res.headers["content-security-policy"];
+  const nonce = /script-src 'nonce-([^']+)'/.exec(csp)[1];
+  assert.equal(res.text.split(`<script nonce="${nonce}">`).length, 3);
+  assert.doesNotMatch(csp, /script-src 'unsafe-inline'/);
   assert.match(res.headers["content-security-policy"], /frame-ancestors 'none'/);
   assert.equal(res.headers["cache-control"], "no-store");
 });
@@ -252,4 +260,28 @@ test("DELETE /api/posts with good headers is 405", async () => {
   });
   assert.equal(res.status, 405);
   assert.deepEqual(storeCalls, []);
+});
+
+test("preview renders Markdown locally without saving or publishing", async () => {
+  const request = { method: "POST", path: "/api/preview", body: JSON.stringify({ body: "## Preview\n\n<script>x</script>" }) };
+  assert.equal((await call(request)).status, 403);
+  const res = await call({ ...request, headers: jsonHeaders() });
+  assert.equal(res.status, 200);
+  assert.equal(JSON.parse(res.text).html, "<h2>Preview</h2>\n<p>&lt;script&gt;x&lt;/script&gt;</p>");
+  assert.equal(res.headers["cache-control"], "no-store");
+  assert.deepEqual(storeCalls, []);
+  assert.deepEqual(publishCalls, []);
+});
+
+test("upload authenticates first, rejects unsupported types and preserves binary bytes", async () => {
+  const request = { method: "POST", path: "/api/images", body: Buffer.from([0, 0xff, 0x80, 0]) };
+  const headers = good({ "content-type": "image/png" });
+  assert.equal((await call({ ...request, headers: { ...headers, "x-lj-secret": "wrong" } })).status, 403);
+  assert.equal((await call({ ...request, headers: { ...headers, origin: "https://example.com" } })).status, 403);
+  assert.equal((await call({ ...request, headers: jsonHeaders() })).status, 415);
+  assert.equal((await call({ ...request, method: "GET", headers })).status, 405);
+  assert.deepEqual(storeCalls, []);
+  const res = await call({ ...request, headers });
+  assert.equal(res.status, 200);
+  assert.deepEqual(storeCalls, [["uploadImage", request.body]]);
 });
