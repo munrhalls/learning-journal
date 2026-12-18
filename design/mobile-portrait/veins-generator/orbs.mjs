@@ -6,7 +6,7 @@
 // Idempotent: rewrites the block between the <!-- orb-veins --> markers, placed just before the circles so they cover the roots.
 // Usage: node orbs.mjs [page=../../../public/index.html]
 import fs from 'fs';
-const PAGE = new URL(process.argv[2] || '../../../public/index.html', 'file://' + process.cwd() + '/').pathname;
+const PAGE = process.argv[2] ? new URL(process.argv[2], 'file://' + process.cwd() + '/').pathname : new URL('../../../public/index.html', import.meta.url).pathname;
 let html = fs.readFileSync(PAGE, 'utf8').replace(/\n?  <!-- orb-veins -->[\s\S]*?<!-- \/orb-veins -->\n?/, '\n');
 // The circles are read from the page: the I circle (amber) and the AI circle (white) that follows it. Everything scales
 // with the circle's radius (20 on the mobile portrait landing, the source of truth; 20 to 68 on the other sizes).
