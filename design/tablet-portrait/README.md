@@ -41,5 +41,20 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 ## 05-journal-entry
 - `01-entry-reading.png`: a journal entry on the white field: title, date, body, subheads.
 
+## 07-arrows
+The click-through screens carried from `../mobile-portrait/07-arrows`. Same rules as mobile (field follows the arrow head, amber tappable on black, bold black on white, Back returns to the landing); sizes come from this size's own list screens: 34 title, 22 row title, 14 meta, 17 reason, 16 row padding. Text is placeholder.
+- `01-consolidations.png`: after tapping the consolidate arrow. Black. Every consolidation, newest first: muted topic and date, amber number and title.
+- `02-decisions.png`: after tapping the decide arrow. White. Decisions, newest first: muted date, bold black title, one-line grey reason cut with "...".
+
+## 08-corners
+- `01-lessons.png`: after tapping the Lessons horn. Black. Short amber sentences (up to 2 lines) with a muted "from topic, number" line; each opens its source entry.
+- `02-journey.png`: after tapping the Journey corner. Black. A white hand-flowed strip with amber dots; a muted date and amber title beside each dot. Strip, dots and ring are the mobile ones scaled by the title ratio 22 / 14.
+
+## 09-orbs
+- `01-about-me.png`: after tapping the I orb. Black. A 72 px amber orb with the I beside "About me", a cream hairline, cream body text, white bold subheads.
+- `02-about-ai.png`: after tapping the AI orb. White. A cream orb with "AI" beside "About AI", black text and subheads.
+
+The theme numbers match the mobile-portrait folders; there is no `06` here because the tap map is a mobile-portrait reference only.
+
 ## Not designed here yet
 - Long-title variants, the landing tap-target marking and the scrolled-to-end view of the month list. They follow the phone rules.
