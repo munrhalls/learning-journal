@@ -4,6 +4,7 @@ import { uniqueSlug } from "./slug.mjs";
 export const MAX_BODY_BYTES = 40000;
 
 const TITLE_MAX = 200;
+const SECTION_NAME_MAX = 40;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES = new Set(["draft", "live"]);
 const SECTION_COLS = "id, name, kind, ord, key";
@@ -15,6 +16,10 @@ export class ValidationError extends Error {
     super(message);
     this.name = "ValidationError";
   }
+}
+
+function assertId(id) {
+  if (!Number.isSafeInteger(id)) throw new ValidationError("id must be an integer");
 }
 
 function mapSection(row) {
@@ -128,6 +133,70 @@ export function createStore(run) {
     async savePost(input) {
       const v = validate(input);
       return v.id === undefined ? createPost(v) : updatePost(v);
+    },
+
+    async saveSection(input) {
+      if (typeof input !== "object" || input === null) {
+        throw new ValidationError("input must be an object");
+      }
+      const { id } = input;
+      if (id != null) assertId(id);
+      const name = typeof input.name === "string" ? input.name.trim() : "";
+      if (name.length < 1 || name.length > SECTION_NAME_MAX) {
+        throw new ValidationError(`name must be 1..${SECTION_NAME_MAX} characters`);
+      }
+
+      if (id == null) {
+        const [entry] = await run(
+          `INSERT INTO sections (name, kind, ord) VALUES (${lit(name)}, 'category', ` +
+            `COALESCE((SELECT MAX(ord) FROM sections WHERE kind = 'category'), 0) + 1) ` +
+            `RETURNING ${SECTION_COLS}`,
+        );
+        return mapSection(entry.results[0]);
+      }
+
+      const [entry] = await run(
+        `UPDATE sections SET name = ${lit(name)} WHERE id = ${lit(id)} AND kind = 'category' ` +
+          `RETURNING ${SECTION_COLS}`,
+      );
+      const row = entry.results[0];
+      if (!row) throw new ValidationError("category not found");
+      return mapSection(row);
+    },
+
+    async deleteSection(id) {
+      assertId(id);
+      const [entry] = await run(
+        `DELETE FROM sections WHERE id = ${lit(id)} AND kind = 'category' RETURNING id`,
+      );
+      if (!entry.results[0]) throw new ValidationError("category not found");
+      return { id };
+    },
+
+    async setCategoryOrder(ids) {
+      if (
+        !Array.isArray(ids) ||
+        ids.length === 0 ||
+        !ids.every((id) => Number.isSafeInteger(id)) ||
+        new Set(ids).size !== ids.length
+      ) {
+        throw new ValidationError("ids must be a non-empty list of distinct integers");
+      }
+      const updates = ids.map(
+        (id, i) =>
+          `UPDATE sections SET ord = ${i + 1} WHERE id = ${lit(id)} AND kind = 'category'`,
+      );
+      const entries = await run(
+        [...updates, `SELECT ${SECTION_COLS} FROM sections ORDER BY ord, id`].join("; "),
+      );
+      return entries.at(-1).results.map(mapSection);
+    },
+
+    async deletePost(id) {
+      assertId(id);
+      const [entry] = await run(`DELETE FROM posts WHERE id = ${lit(id)} RETURNING id`);
+      if (!entry.results[0]) throw new ValidationError("post not found");
+      return { id };
     },
   };
 }

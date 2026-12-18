@@ -29,21 +29,73 @@ test("renderBody treats \\r\\n line endings like \\n", () => {
   assert.equal(renderBody("one\r\ntwo\r\n\r\nthree"), renderBody("one\ntwo\n\nthree"));
 });
 
-test("renderPost returns a full escaped document", () => {
-  const html = renderPost({
-    slug: "s",
-    title: "A <b> title",
-    date: "2026-12-18",
-    body: "hello",
+function postPage(overrides = {}) {
+  return renderPost({
+    post: { title: "T", date: "2026-12-18", body: "hello" },
+    number: null,
+    back: { href: "/c/1", label: "Cat" },
+    newer: null,
+    older: null,
+    ...overrides,
   });
+}
+
+test("renderPost returns a full escaped document", () => {
+  const html = postPage({ post: { title: "A <b> title", date: "2026-12-18", body: "hello" } });
   assert.ok(html.startsWith("<!doctype html>"));
   assert.ok(html.includes('<meta charset="utf-8">'));
   assert.ok(html.includes("<title>A &lt;b&gt; title</title>"));
   assert.ok(html.includes("<h1>A &lt;b&gt; title</h1>"));
-  assert.ok(html.includes('<time datetime="2026-12-18">2026-12-18</time>'));
   assert.ok(html.includes("<p>hello</p>"));
-  assert.ok(html.includes('<a href="/">'));
   assert.equal(html.includes("<b>"), false);
+});
+
+test("renderPost prefixes the title with the number when given", () => {
+  assert.ok(postPage({ number: 4, post: { title: "Title", date: "2026-12-18", body: "" } }).includes("<h1>4&nbsp; Title</h1>"));
+  assert.ok(postPage({ post: { title: "Title", date: "2026-12-18", body: "" } }).includes("<h1>Title</h1>"));
+});
+
+test("renderPost shows the published date in long form", () => {
+  const html = postPage({ post: { title: "T", date: "2026-12-07", body: "" } });
+  assert.ok(html.includes('<div class="d">Published Dec 7, 2026</div>'));
+});
+
+test("renderPost renders the body inside the article", () => {
+  const html = postPage();
+  assert.ok(html.includes('<article class="entry">'));
+  assert.ok(html.indexOf('<article class="entry">') < html.indexOf("<p>hello</p>"));
+  assert.ok(html.indexOf("<p>hello</p>") < html.indexOf("</article>"));
+});
+
+test("renderPost has no nav when there is neither newer nor older", () => {
+  assert.equal(postPage().includes('<nav class="nav">'), false);
+});
+
+test("renderPost lists newer before older, each with label, escaped title, href and bold number", () => {
+  const html = postPage({
+    newer: { href: "/p/n", title: "N <x>", number: 5 },
+    older: { href: "/p/o", title: "O", number: 3 },
+  });
+  assert.ok(html.includes('<a href="/p/n"><span class="l">Newer</span><span class="r"><b>5</b> N &lt;x&gt;</span>'));
+  assert.ok(html.includes('<a href="/p/o"><span class="l">Older</span><span class="r"><b>3</b> O</span>'));
+  assert.ok(html.indexOf("Newer") < html.indexOf("Older"));
+});
+
+test("renderPost shows only the row for a single neighbour", () => {
+  const newerOnly = postPage({ newer: { href: "/p/n", title: "N", number: null } });
+  assert.ok(newerOnly.includes('<a href="/p/n"><span class="l">Newer</span><span class="r">N</span>'));
+  assert.equal(newerOnly.includes("Older"), false);
+
+  const olderOnly = postPage({ older: { href: "/p/o", title: "O", number: null } });
+  assert.ok(olderOnly.includes('<a href="/p/o"><span class="l">Older</span><span class="r">O</span>'));
+  assert.equal(olderOnly.includes("Newer"), false);
+});
+
+test("renderPost header has the back link and a Home link", () => {
+  const html = postPage();
+  assert.ok(html.includes('<a class="bk" href="/c/1">'));
+  assert.ok(html.includes("<span>Cat</span></a>"));
+  assert.ok(html.includes('<a href="/" aria-label="Home">'));
 });
 
 test("renderIndex shows an empty note when there are no posts", () => {
@@ -62,8 +114,27 @@ test("renderIndex lists posts in the order given, escaped", () => {
   assert.ok(html.indexOf("/p/a") < html.indexOf("/p/b"));
 });
 
-test("templates exposes exactly the post and index renderers", () => {
-  assert.deepEqual(Object.keys(templates).sort(), ["index", "post"]);
-  assert.equal(typeof templates.post, "function");
-  assert.equal(typeof templates.index, "function");
+test("renderIndex puts nav links after the heading, in order, escaped", () => {
+  const html = renderIndex({
+    posts: [],
+    nav: [
+      { href: "/a?x=1&y=2", label: "About <me>" },
+      { href: "/b", label: "Back" },
+    ],
+  });
+  assert.ok(
+    html.includes(
+      '<nav><ul><li><a href="/a?x=1&amp;y=2">About &lt;me&gt;</a></li><li><a href="/b">Back</a></li></ul></nav>',
+    ),
+  );
+  assert.ok(html.indexOf("<h1>Learning Journal</h1>") < html.indexOf("<nav>"));
+});
+
+test("renderIndex has no nav when no nav items are given", () => {
+  assert.equal(renderIndex({ posts: [] }).includes("<nav"), false);
+});
+
+test("templates exposes exactly the four renderers, each a function", () => {
+  assert.deepEqual(Object.keys(templates).sort(), ["consolidations", "index", "list", "post"]);
+  for (const render of Object.values(templates)) assert.equal(typeof render, "function");
 });
