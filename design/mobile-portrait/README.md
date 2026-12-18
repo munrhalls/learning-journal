@@ -1,7 +1,7 @@
 # Mobile portrait: design reference
 
 Each PNG is one screen at 280 x 380 CSS px, exported at 2x (560 x 760 px). 280 x 380 is the smallest screen the site supports; larger sizes scale from it.
-`index.png` shows every screen on one sheet (the cumulative canvas, 3100 x 2100 css px at 2x), one column per theme.
+`index.png` shows every screen on one sheet (the cumulative canvas, 4100 x 2460 css px at 2x), one column per theme.
 
 **Source of truth.** This folder is the source of truth for every design: the other six sizes carry it over and only change what their size forces (layout, type size, line and circle widths). The current landing is `01-landing/08-landing-orb-halos.png`; when it changes, the other sizes follow.
 
@@ -97,6 +97,24 @@ Reference for the builder, not a design to build. Every clickable on the landing
     - **Target:** the I / Time / AI section of the landing (the two circles and the lens where they overlap), enlarged in `04-orbs-tapped.png` (`public/landing-orbs-open.html` is the reference page).
     - **Tap:** a tap anywhere on the section enlarges it about its own centre, scale 1 to 2.4 in 200 ms ease-out, while the rest of the landing dims to a black scrim at 80%. A tap on one of the three targets opens its screen. A tap outside the section, or Back, shrinks it back in 160 ms.
     - **Keep:** never enlarge past the frame edges; the lens and the strip stay centred on the circles' overlap; reduced motion: no scale animation, show the enlarged state at once, stars still.
+
+## 10-fit
+How the landing fills any portrait screen. `public/index.html` stays the drawing (280 x 380, the source of truth); `public/landing-fit.html` is the same drawing made to fit, and it is the reference for the builder. Open it in a window of any shape to see it.
+- `01-fit-3x4-420x570.png`: 3:4 (0.737). Scale 1.5, extra E = 0: exactly the drawn design.
+- `02-fit-9x16-360x640.png`: 9:16. Scale 1.286, E = +118, 5 journal entries.
+- `03-fit-390x844.png`: 390 x 844 (iPhone class). Scale 1.393, E = +226, 8 entries.
+- `04-fit-412x915.png`: 412 x 915 (Pixel class). Scale 1.471, E = +242, 9 entries.
+- `05-fit-9x21-360x840.png`: 9:21, the tallest. Scale 1.286, E = +273, 9 entries (the page can show up to 12).
+- **The rule** (from the design's own parts, not from a stretch): width fixes the scale, s = width / 280, so nothing is ever cropped or letterboxed at the sides; height gives H = height / s and the extra E = H - 380, never below 0. Ornaments are rigid and never stretch: the top cluster (title, topics, consolidate arrow, Lessons, I / TIME / AI) keeps its margin from the top (the title baseline stays at 28), the bottom cluster (decide arrow, Journey corner, Learning journal and its chevron) keeps its margin from the bottom (button baseline 30 above the edge). Only the seam gives: between y 212 and 262 it stretches by E on a smoothstep, so the cream line and its veins leave and join at their own angle. Lists grow, ornaments do not: one more journal entry per 40 units of E (entries = 3 + floor(E / 40), the pitch the list already has).
+- **Edges:** wider than 3:4 the drawing stays as drawn (E = 0) and the page may run a few units past the screen; tablet and landscape art take over from there. At E = 0 the fit page matches `index.html` except for the anti-aliasing of the flattened seam (137 of 106400 pixels differ, none by more than 77 of 255).
+- **Trade-off:** the orb sits at 46% of the screen at 3:4 and at about 27% at 9:21. The top cluster keeps its place on purpose (reading starts at the title) and the longer entry list carries the weight below.
+  - **BUILD NOTE (not part of the design)**
+    - **Target:** the seam between the orbs and the Journey corner, in `04-fit-412x915.png`.
+    - **Compute** on load and on resize: s = innerWidth / 280; H = innerHeight / s; E = max(0, H - 380); SVG viewBox `0 0 280 H`, width 100%.
+    - **Move:** the bottom cluster (decide arrow, Journey corner and its letters, Learning journal and its chevron) by translate(0, E). The top cluster and the orbs do not move.
+    - **Seam:** the black field, the cream line and every vein map each point y to y + E * smoothstep((y - 212) / 50) between 212 and 262, y + E below, y above (smoothstep(t) = t*t*(3 - 2t)); subdivide segments in the zone to 0.5 unit first; the vein gradients map their y the same way.
+    - **List:** entries = 3 + floor(E / 40), pitch 40, first at y 230, newest first. Entries 4 and on are placeholders.
+    - **Never:** scale the SVG non-uniformly, crop it, or letterbox it at the sides. Generator: `veins-generator/fit.mjs`.
 
 ## Not designed yet
 - Where search is reached from on the landing.

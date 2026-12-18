@@ -97,7 +97,7 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 
 | target | canvas | frame | page prefix | pages |
 |---|---|---|---|---|
-| `mobile-portrait` | 3100x2100 | 280x380 | none | `/`, `topic.html`, `entry.html`, `journal.html`, `search.html`, ... |
+| `mobile-portrait` | 4100x2460 | 280x380 (the Fit column also holds 360-420 wide phone frames) | none | `/`, `topic.html`, `entry.html`, `journal.html`, `search.html`, ... |
 | `mobile-landscape` | 3200x1670 | 380x280 | `land-` | `land-index.html`, ... |
 | `tablet-portrait` | 5120x5070 | 600x960 | `tab-` | `tab-index.html`, ... |
 | `tablet-landscape` | 8000x2640 | 960x600 | `tabl-` | `tabl-index.html`, ... |
@@ -123,4 +123,4 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 
 **Look.** Black field, white field, cream seam (`#f5e6c8`), amber (`#ffb000`) type and the I orb. No new palette.
 
-**Verify.** Run step 5 for `mobile-portrait`: the PNG is 2960 x 4200 (canvas 1480 x 2100, scale 2). Open `/mobile-portrait`, and `/` lists every target that has a canvas.
+**Verify.** Run step 5 for `mobile-portrait`: the PNG is 8200 x 4920 (canvas 4100 x 2460, scale 2). Open `/mobile-portrait`, and `/` lists every target that has a canvas.
