@@ -56,4 +56,4 @@ The click-through screens carried from `../mobile-portrait/07-arrows`. Same rule
 The theme numbers match the mobile-portrait folders; there is no `06` here because the tap map is a mobile-portrait reference only.
 
 ## Not designed here yet
-- Hover and keyboard-focus states, keyboard shortcuts for search, long-title variants and the landing tap-target marking.
+- Hover and keyboard-focus states, keyboard shortcuts for search and the landing tap-target marking.
