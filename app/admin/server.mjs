@@ -23,9 +23,11 @@ class BodyTooLarge extends Error {}
 // Localhost admin HTTP server. Returns an UNSTARTED http.Server.
 // Every request passes checkRequest (Host, Origin, secret) before any route runs.
 export function createAdminServer({ store, publish, secret, pageHtml }) {
+  // Save/Publish lock: while a Publish runs, Save and a second Publish get 409.
+  const lock = { publishing: false };
   return http.createServer(async (req, res) => {
     try {
-      await handle(req, res, { store, publish, secret, pageHtml });
+      await handle(req, res, { store, publish, secret, pageHtml, lock });
     } catch (err) {
       if (res.headersSent) {
         res.end();
@@ -36,7 +38,7 @@ export function createAdminServer({ store, publish, secret, pageHtml }) {
   });
 }
 
-async function handle(req, res, { store, publish, secret, pageHtml }) {
+async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
   const url = new URL(req.url, "http://x");
   const path = url.pathname;
   const isPage = path === "/" && req.method === "GET";
@@ -64,7 +66,12 @@ async function handle(req, res, { store, publish, secret, pageHtml }) {
 
   if (path === "/api/posts") {
     if (req.method === "GET") return sendJson(res, 200, await store.listPosts());
-    if (req.method === "POST") return createPost(req, res, store);
+    if (req.method === "POST") {
+      if (lock.publishing) {
+        return sendJson(res, 409, { error: "publish running: save is locked" });
+      }
+      return createPost(req, res, store);
+    }
     return sendJson(res, 405, { error: "method not allowed" });
   }
 
@@ -78,11 +85,15 @@ async function handle(req, res, { store, publish, secret, pageHtml }) {
 
   if (path === "/api/publish") {
     if (req.method !== "POST") return sendJson(res, 405, { error: "method not allowed" });
+    if (lock.publishing) return sendJson(res, 409, { error: "publish already running" });
+    lock.publishing = true;
     try {
       const result = await publish();
       return sendJson(res, 200, { ok: true, ...result });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });
+    } finally {
+      lock.publishing = false;
     }
   }
 
