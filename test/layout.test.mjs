@@ -62,6 +62,11 @@ test("CSS sets the h1 spacing and the sticky header z-index", () => {
   assert.ok(CSS.includes(".h.bar{position:sticky;top:0;z-index:1;"));
 });
 
+test("CSS gives list rows the frame-2 geometry", () => {
+  assert.ok(!CSS.includes("min-height:22px"));
+  assert.ok(CSS.includes(".rows a b{width:18px;"));
+});
+
 test("renderDocument sets the body class only when given", () => {
   assert.ok(renderDocument({ title: "t", main: "", bodyClass: "cons" }).includes('<body class="cons">'));
   const plain = renderDocument({ title: "t", main: "" });
