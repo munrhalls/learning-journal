@@ -15,6 +15,12 @@ const SIZES = {
     row:{ pad:16, meta:14, metaLh:18, title:22, titleLh:28, tm:4, reason:17, reasonLh:24 },
     body:{ p:18, plh:29, pmb:18, h2:21, h2lh:28, h2mt:30, h2mb:8, orb:68, orbGap:16, orbLine:14 },
     jr:{ k:22/14 } },
+  'mobile-landscape': { prefix:'land-', W:380, H:280, padX:28, land:{ barH:43 },
+    bar:{ h:43, font:11, chev:12, mag:16, sw:1.5 }, barW:{ h:32 },
+    h1:{ size:20, lh:26, pb:8, bw:1.5 }, gap:14, after:10,
+    row:{ numW:14, numGap:12, pad:7, meta:10, metaLh:13, title:14, titleLh:18, tm:1, reason:12, reasonLh:16 },
+    body:{ p:14, plh:20, pmb:12, h2:15, h2lh:20, h2mt:18, h2mb:6, orb:36, orbGap:10, orbLine:8, all:true },
+    jr:{ k:1, sx:10, pad:32, top:8 } },
 };
 const size = process.argv[2], out = process.argv[3] || new URL('../../public/', import.meta.url).pathname;
 const T = SIZES[size]; if (!T) { console.error('unknown size', size); process.exit(1); }
@@ -23,14 +29,24 @@ const mag = (c, n, sw) => `<svg viewBox="0 0 16 16" width="${n}" height="${n}" f
 const { bar, barW, h1, row, body: B } = T;
 const AM = '#ffb000', CR = '#f5e6c8';
 // white pages use the bordered bar (56 + 1 border), black pages the plain 64 bar, as the size's own pages do
-const barBottom = white => white ? barW.h + 1 : bar.h;
+const barBottom = white => (white || T.land) ? barW.h + 1 : bar.h;
 const h1Top = white => barBottom(white) + T.gap;
-const listTop = white => h1Top(white) + h1.lh + h1.pb + h1.bw + T.after;
+const listTop = white => T.land ? T.land.barH + 1 : h1Top(white) + h1.lh + h1.pb + h1.bw + T.after;
 function page(name, title, white, css, inner, extraTop = 0) {
   const bg = white ? '#fff' : '#000', fg = white ? '#222' : CR, ic = white ? '#555' : CR;
-  const barCss = white
+  let barCss = white
     ? `#h{position:absolute;left:0;right:0;top:0;height:${barW.h}px;border-bottom:1px solid rgba(0,0,0,.15);display:flex;align-items:center;gap:8px;padding:0 ${T.padX}px;font-size:${bar.font}px;color:#555}`
     : `#h{position:absolute;left:${T.padX}px;right:${T.padX}px;top:0;height:${bar.h}px;display:flex;align-items:center;gap:8px;font-size:${bar.font}px}#h span:first-of-type{opacity:.7}`;
+  let barHtml = `${chev(ic, bar.chev, bar.sw)}<span>Home</span><span class="ic">${mag(ic, bar.mag, bar.sw)}</span>`;
+  if (T.land) { // landscape: list screens carry the title in the bar (its border is the hairline); reading screens use the short bar
+    if (!inner.includes('class="hd"')) {
+      const m = inner.match(/<h1>(.*?)<\/h1>/); inner = inner.replace(m[0], '');
+      barCss = `#h{position:absolute;left:0;right:0;top:0;height:${T.land.barH}px;border-bottom:1.5px solid ${CR};display:flex;align-items:center;gap:6px;padding:0 ${T.padX}px;font-size:${bar.font}px;${white ? 'color:#555' : ''}}#h .p{${white ? '' : 'opacity:.7;'}margin-right:14px}#h h1{position:static;padding:0;border:0;font-size:${h1.size}px;line-height:normal;color:${white ? '#000' : AM}}`;
+      barHtml = `${chev(ic, bar.chev, bar.sw)}<span class="p">Home</span><h1>${m[1]}</h1><span class="ic">${mag(ic, bar.mag, bar.sw)}</span>`;
+    } else {
+      barCss = `#h{position:absolute;left:0;right:0;top:0;height:${barW.h}px;border-bottom:1px solid ${white ? 'rgba(0,0,0,.15)' : 'rgba(245,230,200,.25)'};display:flex;align-items:center;gap:6px;padding:0 ${T.padX}px;font-size:${bar.font}px;${white ? 'color:#555' : ''}}${white ? '' : '#h span:first-of-type{opacity:.7}'}`;
+    }
+  }
   fs.writeFileSync(`${out}${T.prefix}${name}.html`, `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${T.prefix.replace('-', ' ')}${title}</title>
@@ -43,7 +59,7 @@ h1{position:absolute;left:${T.padX}px;right:${T.padX}px;top:${h1Top(white)}px;ma
 .m{font-size:${row.meta}px;line-height:${row.metaLh}px;${white ? 'color:#777' : 'opacity:.6'}}
 ${css}
 </style></head><body>
-<div id="h">${chev(ic, bar.chev, bar.sw)}<span>Home</span><span class="ic">${mag(ic, bar.mag, bar.sw)}</span></div>
+<div id="h">${barHtml}</div>
 ${inner}
 </body></html>
 `);
@@ -60,7 +76,7 @@ const rowT = `.t{font-size:${row.title}px;line-height:${row.titleLh}px;margin:${
 {
   const rh = row.pad * 2 + row.metaLh + row.tm * 2 + row.titleLh + 1;
   const pool = Array.from({ length: 14 }, (_, i) => [`${TOPICS[i % 8]} · ${back(i * 2 + (i ? 1 : 0)).s}`, String(7 - (i % 7)), `${ORD[i]} entry title`]);
-  page('consolidate', 'consolidations', false, rowT + `.t{color:${AM}}.t b{display:inline-block;width:24px;text-align:right;margin-right:18px}`,
+  page('consolidate', 'consolidations', false, rowT + `.t{color:${AM}}.t b{display:inline-block;width:${row.numW ?? 24}px;text-align:right;margin-right:${row.numGap ?? 18}px}`,
     `<h1>Consolidations</h1><div id="c">` + pool.slice(0, fit(false, rh)).map(r => `<div class="r"><div class="m">${r[0]}</div><div class="t"><b>${r[1]}</b>${r[2]}</div></div>`).join('') + `</div>`);
 }
 // 2 decide (white)
@@ -80,14 +96,14 @@ const rowT = `.t{font-size:${row.title}px;line-height:${row.titleLh}px;margin:${
 }
 // 4 journey (black): strip and dots scale with k = title size / mobile title size
 {
-  const k = T.jr.k, pitch = Math.round(50 * k), sx = y => 16 + 3.2 * k * Math.sin(y / (38 * k));
-  const n = Math.max(4, Math.floor((T.H * 0.9 - listTop(false)) / pitch));
+  const k = T.jr.k, pitch = Math.round(50 * k), sx = y => (T.jr.sx ?? 16) + 3.2 * k * Math.sin(y / (38 * k));
+  const jt = T.jr.top ?? 0, n = Math.max(4, Math.floor((T.H * 0.9 - listTop(false) - jt) / pitch));
   const DT = ['Dec 7, 2026','Nov 28, 2026','Nov 2, 2026','Oct 14, 2026','Sep 3, 2026','Aug 12, 2026','Jul 1, 2026','Jun 9, 2026','May 2, 2026','Mar 18, 2026','Feb 6, 2026','Jan 11, 2026'];
   const ms = DT.slice(0, n).map((d, i) => [d, `${ORD[i]} milestone title`]), hgt = pitch * n;
   const pts = []; for (let y = 0; y <= hgt - pitch * 0.35; y += 2) pts.push(sx(y).toFixed(1) + ',' + (y + 4));
   const dots = ms.map((m, i) => { const y = i * pitch + Math.round(pitch * 0.2); return `<circle cx="${sx(y).toFixed(1)}" cy="${y}" r="${(4.5 * k).toFixed(1)}" fill="${AM}" stroke="#000" stroke-width="${(2 * k).toFixed(1)}"/>`; }).join('');
   page('journey', 'journey', false,
-    `.d{font-size:${row.meta}px;line-height:${row.metaLh}px;opacity:.6}.t{font-size:${row.title}px;line-height:${row.titleLh}px;color:${AM}}.k{position:relative;height:${pitch}px;padding-left:${Math.round(32 * k + 16)}px;box-sizing:border-box}#c svg{position:absolute;left:0;top:0}`,
+    `.d{font-size:${row.meta}px;line-height:${row.metaLh}px;opacity:.6}.t{font-size:${row.title}px;line-height:${row.titleLh}px;color:${AM}}.k{position:relative;height:${pitch}px;padding-left:${T.jr.pad ?? Math.round(32 * k + 16)}px;box-sizing:border-box}#c svg{position:absolute;left:0;top:0}#c{top:${listTop(false) + jt}px}`,
     `<h1>Journey</h1><div id="c"><svg width="${Math.round(32 * k)}" height="${hgt}" viewBox="0 0 ${Math.round(32 * k)} ${hgt}"><polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-width="${(5 * k).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>${dots}</svg>` + ms.map(m => `<div class="k"><div class="d">${m[0]}</div><div class="t">${m[1]}</div></div>`).join('') + `</div>`);
 }
 // 5, 6 orbs
@@ -104,7 +120,7 @@ function aboutBody(startY) {
   let y = startY, html = '';
   for (const [h, ps] of BLOCKS) {
     const add = (h ? Math.max(B.h2mt, B.pmb) - B.pmb + B.h2lh + B.h2mb : 0) + ps.reduce((a, t) => a + lines(t) * B.plh + B.pmb, 0);
-    if (html && y + add > T.H * 0.86) {
+    if (!B.all && html && y + add > T.H * 0.86) {
       const one = (h ? Math.max(B.h2mt, B.pmb) - B.pmb + B.h2lh + B.h2mb : 0) + lines(ps[0]) * B.plh + B.pmb;
       if (h && y + one <= T.H * 0.86) html += `<h2>${h}</h2><p>${ps[0]}</p>`; // last block: heading and its first paragraph only
       break;

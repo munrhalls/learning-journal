@@ -41,5 +41,21 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 ## 05-journal-entry
 - `01-entry-reading.png`: a journal entry on the white field: title, date, body, subheads.
 
+## 07-arrows
+The click-through screens carried from `../mobile-portrait/07-arrows`, turned on their side. Same rules (field follows the arrow head, amber tappable on black, bold black on white, Back returns to the landing). List screens follow this size's own list pattern: the title sits in the 43 px bar beside "Home" and the magnifier, and the bar's 1.5 px cream bottom border is the hairline; rows use 7 px padding, a 10 px meta line, 14 px titles and 12 px reasons, with 28 px side margins. Text is placeholder.
+- `01-consolidations.png`: after tapping the consolidate arrow. Black. Every consolidation, newest first: muted topic and date, amber number and title.
+- `02-decisions.png`: after tapping the decide arrow. White. Decisions, newest first: muted date, bold black title, one-line grey reason cut with "...".
+
+## 08-corners
+- `01-lessons.png`: after tapping the Lessons horn. Black. Short amber sentences (up to 2 lines) with a muted "from topic, number" line; each opens its source entry.
+- `02-journey.png`: after tapping the Journey corner. Black. A white hand-flowed strip with amber dots; a muted date and amber title beside each dot, same size as on the phone in portrait.
+
+## 09-orbs
+Reading screens: the short 32 px bar, then the orb header, then the body, which runs off the bottom like the other reading screens.
+- `01-about-me.png`: after tapping the I orb. Black. A 36 px amber orb with the I beside "About me", a cream hairline, cream body text, white bold subheads.
+- `02-about-ai.png`: after tapping the AI orb. White. A cream orb with "AI" beside "About AI", black text and subheads.
+
+The theme numbers match the mobile-portrait folders; there is no `06` here because the tap map is a mobile-portrait reference only.
+
 ## Not designed in landscape yet
 - Long-title variants (lists, results, entry), the landing tap-target marking, and the scrolled-to-end view of the month list. They follow the portrait rules.
