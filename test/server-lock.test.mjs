@@ -150,3 +150,12 @@ test("when Publish fails it answers 500 and Save works again", async () => {
   assert.equal(saved.status, 200);
   assert.deepEqual(storeCalls, [["savePost", { title: "after failure" }]]);
 });
+
+test("publishing also locks uploads", async () => {
+  const publishing = startPublish();
+  await publishEntered.promise;
+  const result = await call({ method: "POST", path: "/api/images", headers: good() });
+  publishGate.resolve({ files: 1 });
+  await publishing;
+  assert.equal(result.status, 409);
+});

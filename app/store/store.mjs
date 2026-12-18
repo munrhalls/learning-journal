@@ -72,7 +72,7 @@ function validate(input) {
   };
 }
 
-export function createStore(run) {
+export function createStore(run, uploadImage) {
   async function createPost(v) {
     const [taken] = await run("SELECT slug FROM posts");
     const slug = uniqueSlug(v.title, taken.results.map((r) => r.slug));
@@ -102,6 +102,8 @@ export function createStore(run) {
   }
 
   return {
+    uploadImage,
+
     async listSections() {
       const [entry] = await run(`SELECT ${SECTION_COLS} FROM sections ORDER BY ord, id`);
       return entry.results.map(mapSection);

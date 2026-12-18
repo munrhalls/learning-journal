@@ -1,5 +1,6 @@
 import { escapeHtml } from "./escape.mjs";
-import { renderBody } from "./body.mjs";
+import { MEDIA_ORIGIN } from "../store/media.mjs";
+import { renderBody, VIDEO_SCRIPT } from "./body.mjs";
 import { NEXT_ICON, renderDocument, renderHeader } from "./layout.mjs";
 import { longDate } from "./format.mjs";
 
@@ -15,12 +16,15 @@ export function renderPost({ post, number, back, newer, older }) {
   if (newer) rows.push(renderRow("Newer", newer));
   if (older) rows.push(renderRow("Older", older));
   const nav = rows.length > 0 ? `<nav class="nav">${rows.join("")}</nav>` : "";
+  const resources = {};
+  const body = renderBody(post.body, resources);
   const main =
     renderHeader({ back, home: true }) +
     `<article class="entry"><h1>${prefix}${escapeHtml(post.title)}</h1>` +
     `<div class="d">Published ${longDate(post.date)}</div>` +
-    renderBody(post.body) +
+    body +
     nav +
-    "</article>";
-  return renderDocument({ title: post.title, main });
+    "</article>" +
+    (resources.video ? VIDEO_SCRIPT : "");
+  return renderDocument({ title: post.title, main, preconnect: resources.images && MEDIA_ORIGIN });
 }

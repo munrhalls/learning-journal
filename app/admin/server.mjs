@@ -1,8 +1,13 @@
 import http from "node:http";
+import { randomBytes } from "node:crypto";
 import { checkRequest } from "./guard.mjs";
 import { isOrphan } from "../store/predicates.mjs";
+import { renderBody, VIDEO_SCRIPT } from "../templates/body.mjs";
+import { BODY_CSS } from "../templates/layout.mjs";
+import { MEDIA_ORIGIN } from "../store/media.mjs";
 
 const MAX_BODY_BYTES = 200000;
+const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -15,7 +20,8 @@ const PAGE_HEADERS = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "no-referrer",
   "content-security-policy":
-    "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
+    "default-src 'none'; script-src 'nonce-NONCE'; style-src 'unsafe-inline'; " +
+    `img-src ${MEDIA_ORIGIN} https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; ` +
     "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 
@@ -26,6 +32,7 @@ class BodyTooLarge extends Error {}
 // Localhost admin HTTP server. Returns an UNSTARTED http.Server.
 // Every request passes checkRequest (Host, Origin, secret) before any route runs.
 export function createAdminServer({ store, publish, secret, pageHtml }) {
+  pageHtml = pageHtml.replace("<!--preview-assets-->", `<style>${BODY_CSS}</style>${VIDEO_SCRIPT}`);
   // Save/Publish lock: while a Publish runs, Save and a second Publish get 409.
   const lock = { publishing: false };
   return http.createServer(async (req, res) => {
@@ -62,9 +69,32 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
 
   if (path === "/") {
     if (req.method !== "GET") return sendJson(res, 405, { error: "method not allowed" });
-    res.writeHead(200, PAGE_HEADERS);
-    res.end(pageHtml);
+    const nonce = randomBytes(18).toString("base64");
+    res.writeHead(200, {
+      ...PAGE_HEADERS,
+      "content-security-policy": PAGE_HEADERS["content-security-policy"].replace("NONCE", nonce),
+    });
+    res.end(pageHtml.replaceAll("<script>", `<script nonce="${nonce}">`));
     return;
+  }
+
+  if (path === "/api/preview") {
+    if (req.method !== "POST") return sendJson(res, 405, { error: "method not allowed" });
+    const data = await readJson(req, res);
+    if (!data) return;
+    if (typeof data.value?.body !== "string") return sendJson(res, 400, { error: "body required" });
+    return sendJson(res, 200, { html: renderBody(data.value.body) });
+  }
+
+  if (path === "/api/images") {
+    if (req.method !== "POST") return sendJson(res, 405, { error: "method not allowed" });
+    if (lock.publishing) return sendJson(res, 409, LOCKED);
+    if (!["image/jpeg", "image/png", "image/webp"].includes(req.headers["content-type"])) {
+      return sendJson(res, 415, { error: "Choose a PNG, JPEG or WebP image." });
+    }
+    const bytes = await readBytes(req, res, MAX_IMAGE_BYTES);
+    if (!bytes) return;
+    return respondFromStore(res, () => store.uploadImage(bytes));
   }
 
   if (path === "/api/posts") {
@@ -172,20 +202,10 @@ async function readJson(req, res) {
     return null;
   }
 
-  let raw;
+  const bytes = await readBytes(req, res, MAX_BODY_BYTES);
+  if (!bytes) return;
   try {
-    raw = await readBody(req, MAX_BODY_BYTES);
-  } catch (err) {
-    if (err instanceof BodyTooLarge) {
-      res.setHeader("connection", "close");
-      sendJson(res, 413, { error: "payload too large" });
-      return null;
-    }
-    throw err;
-  }
-
-  try {
-    return { value: JSON.parse(raw) };
+    return { value: JSON.parse(bytes.toString("utf8")) };
   } catch {
     sendJson(res, 400, { error: "invalid json" });
     return null;
@@ -199,6 +219,17 @@ async function respondFromStore(res, run) {
   } catch (err) {
     if (err.name === "ValidationError") return sendJson(res, 400, { error: err.message });
     return sendJson(res, 500, { error: err.message });
+  }
+}
+
+async function readBytes(req, res, limit) {
+  try {
+    return await readBody(req, limit);
+  } catch (err) {
+    if (!(err instanceof BodyTooLarge)) throw err;
+    res.setHeader("connection", "close");
+    sendJson(res, 413, { error: "payload too large" });
+    return null;
   }
 }
 
@@ -216,7 +247,7 @@ function readBody(req, limit) {
       }
       chunks.push(chunk);
     });
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("end", () => resolve(Buffer.concat(chunks)));
     req.on("error", reject);
   });
 }
