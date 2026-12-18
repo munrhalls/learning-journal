@@ -49,3 +49,24 @@ export function sectionViews(snapshot) {
 
   return { lists, consolidations };
 }
+
+// Landing data: the first 8 consolidation categories in the owner's order and the newest live
+// journal posts (the landing shows 3; taller portrait screens show up to 12). Fewer is fine.
+export const LANDING_CATEGORIES = 8;
+export const LANDING_JOURNAL_POSTS = 12;
+
+export function landingView(snapshot, hrefs) {
+  const { sections, posts } = snapshot;
+  const categories = sections
+    .filter((section) => section.kind === "category")
+    .sort((x, y) => x.ord - y.ord)
+    .slice(0, LANDING_CATEGORIES)
+    .map((section) => ({ name: section.name, href: hrefs.section(section) }));
+  const journal = sections.find((section) => section.kind === "page" && section.key === "journal");
+  const rows = journal
+    ? orderPosts(posts.filter((post) => post.sectionId === journal.id && isPublishable(post, sections)))
+        .slice(0, LANDING_JOURNAL_POSTS)
+        .map((post) => ({ title: post.title, date: post.date, href: hrefs.post(post) }))
+    : [];
+  return { categories, journal: rows };
+}
