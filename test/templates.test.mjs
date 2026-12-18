@@ -134,8 +134,7 @@ test("renderIndex has no nav when no nav items are given", () => {
   assert.equal(renderIndex({ posts: [] }).includes("<nav"), false);
 });
 
-test("templates exposes exactly the post and index renderers", () => {
-  assert.deepEqual(Object.keys(templates).sort(), ["index", "post"]);
-  assert.equal(typeof templates.post, "function");
-  assert.equal(typeof templates.index, "function");
+test("templates exposes exactly the four renderers, each a function", () => {
+  assert.deepEqual(Object.keys(templates).sort(), ["consolidations", "index", "list", "post"]);
+  for (const render of Object.values(templates)) assert.equal(typeof render, "function");
 });
