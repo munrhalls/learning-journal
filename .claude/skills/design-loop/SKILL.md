@@ -100,10 +100,10 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 | `mobile-portrait` | 2740x2100 | 280x380 | none | `/`, `topic.html`, `entry.html`, `journal.html`, `search.html`, ... |
 | `mobile-landscape` | 3200x1670 | 380x280 | `land-` | `land-index.html`, ... |
 | `tablet-portrait` | 5120x5070 | 600x960 | `tab-` | `tab-index.html`, ... |
-| `tablet-landscape` | 7000x1980 | 960x600 | `tabl-` | `tabl-index.html`, ... |
+| `tablet-landscape` | 8000x1980 | 960x600 | `tabl-` | `tabl-index.html`, ... |
 | `desktop-portrait` | 6080x5340 | 720x1280 | `desk-` | `desk-index.html`, ... |
-| `desktop-landscape` | 9240x2330 | 1280x720 | `deskl-` | `deskl-index.html`, ... |
-| `large-desktop` | 7000x1800 | 1920x1080 (canvas shows each frame at half size, 960x540) | `deskxl-` | `deskxl-index.html`, ... |
+| `desktop-landscape` | 10560x2330 | 1280x720 | `deskl-` | `deskl-index.html`, ... |
+| `large-desktop` | 8000x1836 | 1920x1080 (canvas shows each frame at half size, 960x540) | `deskxl-` | `deskxl-index.html`, ... |
 
 **Pages.** `public/` is served as is; no build. The floor of the site is `public/index.html`. A new screen is a new page in `public/` with the target's prefix, plus a frame at the end of its theme's column in that target's canvas file.
 

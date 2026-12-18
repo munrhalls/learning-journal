@@ -60,4 +60,4 @@ The click-through screens carried from `../mobile-portrait/07-arrows`. Same rule
 The theme numbers match the mobile-portrait folders; there is no `06` here because the tap map is a mobile-portrait reference only.
 
 ## Not designed here yet
-- the landing tap-target marking and the scrolled-to-end view of the month list. They follow the phone rules.
+- The landing tap-target marking and the scrolled-to-end view of the month list. They follow the phone rules.
