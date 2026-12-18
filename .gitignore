@@ -1,0 +1,17 @@
+# Wrangler local state (account cache holds the account name)
+.wrangler/
+
+# Dependencies
+node_modules/
+
+# Secrets and local env
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+
+# OS / editor noise
+.DS_Store
+_project/
