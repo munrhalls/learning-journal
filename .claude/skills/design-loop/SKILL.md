@@ -117,7 +117,7 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 
 **Source of truth.** `mobile-portrait` is the source of truth for every design. A change approved there is carried to the other six sizes (landing art first, with `design/mobile-portrait/veins-generator/veins.mjs` and `orbs.mjs`, which read each page's own line and circle sizes), saved as the next still in each size's `01-landing`, and noted in each README.
 
-**Saved stills.** `design/<target>/`, byte for byte; do not redraw them. Self-check the mobile-portrait landing against `design/mobile-portrait/01-landing/08-landing-orb-halos.png` (`01-landing.png` is the original, kept as history).
+**Saved stills.** `design/<target>/`, byte for byte; do not redraw them. Self-check the mobile-portrait landing against `design/mobile-portrait/01-landing/09-landing-time-lens.png` (`01-landing.png` is the original, kept as history).
 
 **Desktop check.** The `desktop-portrait`, `desktop-landscape` and `large-desktop` targets. No other larger shot size.
 
