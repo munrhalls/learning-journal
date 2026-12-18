@@ -1,0 +1,10 @@
+{
+  "name": "learning-journal",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node app/admin/main.mjs",
+    "test": "node --test"
+  }
+}
