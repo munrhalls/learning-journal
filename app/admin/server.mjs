@@ -108,11 +108,11 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
     return setSectionOrder(req, res, store);
   }
 
-  const sectionMatch = /^\/api\/sections\/([^/]+)$/.exec(path);
+  const sectionMatch = /^\/api\/sections\/(\d+)$/.exec(path);
   if (sectionMatch) {
     if (req.method !== "DELETE") return sendJson(res, 405, { error: "method not allowed" });
     if (lock.publishing) return sendJson(res, 409, LOCKED);
-    const id = decodeURIComponent(sectionMatch[1]);
+    const id = Number(sectionMatch[1]);
     return respondFromStore(res, async () => {
       await store.deleteSection(id);
       return { ok: true, id };

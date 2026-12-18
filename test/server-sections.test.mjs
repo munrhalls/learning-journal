@@ -218,10 +218,17 @@ test("POST /api/sections/order without an ids array is 400 and never reaches the
 });
 
 test("DELETE /api/sections/<id> deletes that section and returns ok with its id", async () => {
-  const res = await call({ method: "DELETE", path: "/api/sections/a", headers: good() });
+  const res = await call({ method: "DELETE", path: "/api/sections/5", headers: good() });
   assert.equal(res.status, 200);
-  assert.deepEqual(JSON.parse(res.text), { ok: true, id: "a" });
-  assert.deepEqual(storeCalls, [["deleteSection", "a"]]);
+  assert.deepEqual(JSON.parse(res.text), { ok: true, id: 5 });
+  assert.deepEqual(storeCalls, [["deleteSection", 5]]);
+});
+
+test("DELETE /api/sections/a with a non-numeric id is 404 and never reaches the store", async () => {
+  const res = await call({ method: "DELETE", path: "/api/sections/a", headers: good() });
+  assert.equal(res.status, 404);
+  assert.deepEqual(JSON.parse(res.text), { error: "not found" });
+  assert.deepEqual(storeCalls, []);
 });
 
 test("DELETE /api/posts/<n> deletes that post with a numeric id", async () => {
@@ -239,7 +246,7 @@ test("DELETE /api/posts with a non-numeric id is 404 and never reaches the store
 
 test("store ValidationError on a delete becomes 400 and a generic Error becomes 500", async () => {
   nextError = validationError("section is not empty");
-  const validation = await call({ method: "DELETE", path: "/api/sections/a", headers: good() });
+  const validation = await call({ method: "DELETE", path: "/api/sections/5", headers: good() });
   assert.equal(validation.status, 400);
   assert.deepEqual(JSON.parse(validation.text), { error: "section is not empty" });
 
@@ -284,7 +291,7 @@ test("GET /api/orphans returns only posts whose sectionId is in none of the sect
 test("DELETE on a section or post route with a foreign Origin is 403 and never reaches the store", async () => {
   const sectionRes = await call({
     method: "DELETE",
-    path: "/api/sections/a",
+    path: "/api/sections/5",
     headers: good({ origin: "http://evil.com" }),
   });
   assert.equal(sectionRes.status, 403);
@@ -327,7 +334,7 @@ test("while Publish runs, all four mutations are 409 and never reach the store",
       headers: jsonHeaders(),
       body: JSON.stringify({ ids: ["a"] }),
     },
-    { method: "DELETE", path: "/api/sections/a", headers: good() },
+    { method: "DELETE", path: "/api/sections/5", headers: good() },
     { method: "DELETE", path: "/api/posts/1", headers: good() },
   ];
   for (const request of requests) {
