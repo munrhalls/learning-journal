@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;font-family:sans-serif;overflow:hidden;background
 #lb{height:${S.bar.h}px;display:flex;align-items:center;gap:8px;padding:0 ${S.padX}px;font-size:${S.bar.font}px;${white ? 'color:#555' : ''}}${white ? '' : '#lb span:first-of-type{opacity:.7}'}.ic{margin-left:auto;display:flex;gap:${S.bar.gap}px}
 #l h1{margin:0 ${S.padX}px;padding:${S.h1.pt}px 0 ${S.h1.pb}px;border-bottom:${S.h1.bw}px solid ${CR};font-size:${S.h1.size}px;line-height:${S.h1.lh}px;color:${white ? '#000' : AM}}
 #li{margin-top:8px;position:relative}
-.e{box-sizing:border-box;padding:0 ${S.padX}px;display:flex;flex-direction:column;justify-content:center;border-left:4px solid transparent;overflow:hidden}
+.e{box-sizing:border-box;padding:0 ${S.rowPad ?? S.padX}px;display:flex;flex-direction:column;justify-content:center;border-left:4px solid transparent;overflow:hidden}
 .e.on{background:${white ? '#f4f1ea' : 'rgba(245,230,200,.12)'};border-left-color:${white ? '#000' : AM}}
 .m{font-size:${R.meta}px;line-height:${R.metaLh}px;color:${white ? '#666' : 'rgba(245,230,200,.6)'}}
 ${listCss}
