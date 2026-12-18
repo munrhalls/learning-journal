@@ -34,9 +34,15 @@ const SIZES = {
     jr:{ k:19/14 },
     side:{ pad:'44px 80px 40px', max:'640px', h1:34, h1lh:42, d:14, dmb:24, h2:21, h2lh:28, h2mt:28, h2mb:8, p:18, plh:29, pmb:16 },
     about:{ pad:320, barH:60, top:72, orb:64, orbGap:16, orbLine:14, after:18 } } },
+  'large-desktop': { prefix:'deskxl-', W:1920, H:1080, xl:{ railW:300, midW:460,
+    bar:{ h:64, font:17, chev:16, ico:26, sw:1.4, gap:10, icgap:28, pad:40 }, mh1:{ size:36, lh:44, pt:30, pb:16, bw:2 },
+    row:{ h:68, title:22, titleLh:28, hl:96, ltitle:21, ltitleLh:28 }, jr:{ k:21/14 },
+    side:{ max:760, pad:56, h1:42, h1lh:52, d:16, dmb:32, h2:26, h2lh:34, h2mt:36, h2mb:10, p:20, plh:32, pmb:20 },
+    about:{ max:760, orb:88, orbGap:20, orbLine:16, after:20 } } },
 };
 const size = process.argv[2], out = process.argv[3] || new URL('../../public/', import.meta.url).pathname;
 const T = SIZES[size];
+if (T && T.xl) { const { build } = await import('./splitxl.mjs'); build(T, out); process.exit(0); }
 if (T && T.split) { const { build } = await import('./split.mjs'); build(T, out); process.exit(0); } if (!T) { console.error('unknown size', size); process.exit(1); }
 const chev = (c, n, sw) => `<svg viewBox="0 0 12 12" width="${n}" height="${n}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="M8,2 L4,6 L8,10"/></svg>`;
 const mag = (c, n, sw) => `<svg viewBox="0 0 16 16" width="${n}" height="${n}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5,10.5 L14.5,14.5"/></svg>`;

@@ -103,6 +103,7 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 | `tablet-landscape` | 7000x1980 | 960x600 | `tabl-` | `tabl-index.html`, ... |
 | `desktop-portrait` | 6080x4010 | 720x1280 | `desk-` | `desk-index.html`, ... |
 | `desktop-landscape` | 9240x2330 | 1280x720 | `deskl-` | `deskl-index.html`, ... |
+| `large-desktop` | 7000x1800 | 1920x1080 (canvas shows each frame at half size, 960x540) | `deskxl-` | `deskxl-index.html`, ... |
 
 **Pages.** `public/` is served as is; no build. The floor of the site is `public/index.html`. A new screen is a new page in `public/` with the target's prefix, plus a frame at the end of its theme's column in that target's canvas file.
 
@@ -116,7 +117,7 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 
 **Saved stills.** `design/<target>/`, byte for byte; do not redraw them. Self-check the mobile-portrait landing against `design/mobile-portrait/01-landing/01-landing.png`.
 
-**Desktop check.** The `desktop-portrait` and `desktop-landscape` targets. No other larger shot size.
+**Desktop check.** The `desktop-portrait`, `desktop-landscape` and `large-desktop` targets. No other larger shot size.
 
 **Look.** Black field, white field, cream seam (`#f5e6c8`), amber (`#ffb000`) type and the I orb. No new palette.
 

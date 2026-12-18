@@ -38,5 +38,20 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 - `02-month-long-scrolled-and-entry.png`: a 25-entry month, scrolled; the month heading stays pinned.
 - `03-all-months-latest-open.png`: another month (November) selected; its latest entry opens on its own.
 
+## 07-arrows
+The click-through screens carried from `../mobile-portrait/07-arrows`. Same rules (field follows the arrow head, amber tappable on black, bold black on white, Back returns to the landing). They use this size's three panes: a 300 px rail with the group name and the selected item tinted (4 px left edge: amber on black, black on white), a 460 px list with a 36 px title and a 2 px cream hairline, and the reading on the right in a centred 760 px column. The rail groups are placeholders (all items, then topics or months); the owner can change them. About screens are one centred 760 px column under the top bar. Text is placeholder.
+- `01-consolidations.png`: after tapping the consolidate arrow. Black. Rail: all consolidations, then the topics. List: every consolidation, newest first (muted topic and date, amber number and title). Reading: the selected entry.
+- `02-decisions.png`: after tapping the decide arrow. White. Rail: all decisions, then months with counts. List: decisions, newest first (muted date, bold black title). Reading: the selected decision.
+
+## 08-corners
+- `01-lessons.png`: after tapping the Lessons horn. Black. Rail: all lessons, then the topics. List: short amber sentences (up to 2 lines) with a muted "from topic, number" line. Reading: the source entry of the selected lesson.
+- `02-journey.png`: after tapping the Journey corner. Black. Rail: all milestones, then years. List: a white hand-flowed strip with amber dots, a muted date and an amber title beside each dot. Reading: the entry of the selected milestone.
+
+## 09-orbs
+- `01-about-me.png`: after tapping the I orb. Black. An 88 px amber orb with the I beside "About me", a cream hairline, cream body text, white bold subheads.
+- `02-about-ai.png`: after tapping the AI orb. White. A cream orb with "AI" beside "About AI", black text and subheads.
+
+The theme numbers match the mobile-portrait folders; there is no `06` here because the tap map is a mobile-portrait reference only.
+
 ## Not designed here yet
 - Hover and keyboard-focus states, keyboard shortcuts for search, long-title variants and the landing tap-target marking.
