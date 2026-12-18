@@ -97,7 +97,7 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 
 | target | canvas | frame | page prefix | pages |
 |---|---|---|---|---|
-| `mobile-portrait` | 1480x2100 | 280x380 | none | `/`, `topic.html`, `entry.html`, `journal.html`, `search.html`, ... |
+| `mobile-portrait` | 2740x2100 | 280x380 | none | `/`, `topic.html`, `entry.html`, `journal.html`, `search.html`, ... |
 | `mobile-landscape` | 2000x1020 | 380x280 | `land-` | `land-index.html`, ... |
 | `tablet-portrait` | 3200x3050 | 600x960 | `tab-` | `tab-index.html`, ... |
 | `tablet-landscape` | 4000x1980 | 960x600 | `tabl-` | `tabl-index.html`, ... |
