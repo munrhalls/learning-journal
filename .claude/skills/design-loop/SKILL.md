@@ -99,7 +99,7 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 |---|---|---|---|---|
 | `mobile-portrait` | 2740x2100 | 280x380 | none | `/`, `topic.html`, `entry.html`, `journal.html`, `search.html`, ... |
 | `mobile-landscape` | 2000x1020 | 380x280 | `land-` | `land-index.html`, ... |
-| `tablet-portrait` | 3200x3050 | 600x960 | `tab-` | `tab-index.html`, ... |
+| `tablet-portrait` | 5120x3050 | 600x960 | `tab-` | `tab-index.html`, ... |
 | `tablet-landscape` | 4000x1980 | 960x600 | `tabl-` | `tabl-index.html`, ... |
 | `desktop-portrait` | 3800x4010 | 720x1280 | `desk-` | `desk-index.html`, ... |
 | `desktop-landscape` | 5280x2330 | 1280x720 | `deskl-` | `deskl-index.html`, ... |
