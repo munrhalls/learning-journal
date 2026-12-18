@@ -1,5 +1,6 @@
 import http from "node:http";
 import { checkRequest } from "./guard.mjs";
+import { isOrphan } from "../store/predicates.mjs";
 
 const MAX_BODY_BYTES = 200000;
 
@@ -17,6 +18,8 @@ const PAGE_HEADERS = {
     "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; " +
     "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
+
+const LOCKED = { error: "publish running: save is locked" };
 
 class BodyTooLarge extends Error {}
 
@@ -67,9 +70,7 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
   if (path === "/api/posts") {
     if (req.method === "GET") return sendJson(res, 200, await store.listPosts());
     if (req.method === "POST") {
-      if (lock.publishing) {
-        return sendJson(res, 409, { error: "publish running: save is locked" });
-      }
+      if (lock.publishing) return sendJson(res, 409, LOCKED);
       return createPost(req, res, store);
     }
     return sendJson(res, 405, { error: "method not allowed" });
@@ -77,10 +78,52 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
 
   const match = /^\/api\/posts\/(\d+)$/.exec(path);
   if (match) {
+    const id = Number(match[1]);
+    if (req.method === "DELETE") {
+      if (lock.publishing) return sendJson(res, 409, LOCKED);
+      return respondFromStore(res, async () => {
+        await store.deletePost(id);
+        return { ok: true, id };
+      });
+    }
     if (req.method !== "GET") return sendJson(res, 405, { error: "method not allowed" });
-    const post = await store.getPost(Number(match[1]));
+    const post = await store.getPost(id);
     if (!post) return sendJson(res, 404, { error: "not found" });
     return sendJson(res, 200, post);
+  }
+
+  if (path === "/api/sections") {
+    if (req.method === "GET") return sendJson(res, 200, await store.listSections());
+    if (req.method === "POST") {
+      if (lock.publishing) return sendJson(res, 409, LOCKED);
+      return saveSection(req, res, store);
+    }
+    return sendJson(res, 405, { error: "method not allowed" });
+  }
+
+  // Must come before the section-id route below, which would also match "order".
+  if (path === "/api/sections/order") {
+    if (req.method !== "POST") return sendJson(res, 405, { error: "method not allowed" });
+    if (lock.publishing) return sendJson(res, 409, LOCKED);
+    return setSectionOrder(req, res, store);
+  }
+
+  const sectionMatch = /^\/api\/sections\/([^/]+)$/.exec(path);
+  if (sectionMatch) {
+    if (req.method !== "DELETE") return sendJson(res, 405, { error: "method not allowed" });
+    if (lock.publishing) return sendJson(res, 409, LOCKED);
+    const id = decodeURIComponent(sectionMatch[1]);
+    return respondFromStore(res, async () => {
+      await store.deleteSection(id);
+      return { ok: true, id };
+    });
+  }
+
+  if (path === "/api/orphans") {
+    if (req.method !== "GET") return sendJson(res, 405, { error: "method not allowed" });
+    const sections = await store.listSections();
+    const posts = await store.listPosts();
+    return sendJson(res, 200, posts.filter((post) => isOrphan(post, sections)));
   }
 
   if (path === "/api/publish") {
@@ -101,9 +144,32 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
 }
 
 async function createPost(req, res, store) {
+  const body = await readJson(req, res);
+  if (!body) return;
+  return respondFromStore(res, () => store.savePost(body.value));
+}
+
+async function saveSection(req, res, store) {
+  const body = await readJson(req, res);
+  if (!body) return;
+  return respondFromStore(res, () => store.saveSection(body.value));
+}
+
+async function setSectionOrder(req, res, store) {
+  const body = await readJson(req, res);
+  if (!body) return;
+  const ids = body.value?.ids;
+  if (!Array.isArray(ids)) return sendJson(res, 400, { error: "ids required" });
+  return respondFromStore(res, () => store.setCategoryOrder(ids));
+}
+
+// Reads and parses a JSON body. Returns { value } on success, or null after it has
+// already sent the 415, 413 or 400 response. ({ value } keeps a literal JSON null distinct from failure.)
+async function readJson(req, res) {
   const contentType = req.headers["content-type"] ?? "";
   if (!contentType.startsWith("application/json")) {
-    return sendJson(res, 415, { error: "content-type must be application/json" });
+    sendJson(res, 415, { error: "content-type must be application/json" });
+    return null;
   }
 
   let raw;
@@ -112,21 +178,24 @@ async function createPost(req, res, store) {
   } catch (err) {
     if (err instanceof BodyTooLarge) {
       res.setHeader("connection", "close");
-      return sendJson(res, 413, { error: "payload too large" });
+      sendJson(res, 413, { error: "payload too large" });
+      return null;
     }
     throw err;
   }
 
-  let input;
   try {
-    input = JSON.parse(raw);
+    return { value: JSON.parse(raw) };
   } catch {
-    return sendJson(res, 400, { error: "invalid json" });
+    sendJson(res, 400, { error: "invalid json" });
+    return null;
   }
+}
 
+// Runs a store call and answers 200 with its result; ValidationError is 400, anything else 500.
+async function respondFromStore(res, run) {
   try {
-    const post = await store.savePost(input);
-    return sendJson(res, 200, post);
+    return sendJson(res, 200, await run());
   } catch (err) {
     if (err.name === "ValidationError") return sendJson(res, 400, { error: err.message });
     return sendJson(res, 500, { error: err.message });
