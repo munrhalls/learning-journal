@@ -1,7 +1,7 @@
 # Mobile portrait: design reference
 
 Each PNG is one screen at 280 x 380 CSS px, exported at 2x (560 x 760 px). 280 x 380 is the smallest screen the site supports; larger sizes scale from it.
-`index.png` shows every screen on one sheet, one column per theme, in the same order as the folders.
+`index.png` shows every screen on one sheet (the cumulative canvas, 2740 x 2100 css px at 2x), one column per theme.
 
 Look: black field, white field, cream seam `#f5e6c8`, amber `#ffb000`. No other palette.
 Titles in the screens are placeholders; text in the reading screens is lorem ipsum.
@@ -49,6 +49,30 @@ Titles in the screens are placeholders; text in the reading screens is lorem ips
 
 ## 05-journal-entry
 - `01-entry-reading.png`: a journal entry on the white field: large black title, date only (no number), body text and bold subheads, with the small bar (back to Learning journal, home, search).
+
+## 06-tap-map
+Reference for the builder, not a design to build. Every clickable on the landing, numbered by priority.
+- `01-landing-tap-map.png`: the landing with a dashed blue hit area on each clickable and its priority number. 1 = the titles (topic rows, the three dated journal rows and the "Learning journal" row; their screens are `02-consolidations`, `05-journal-entry` and `04-learning-journal`). 2 = consolidate arrow, 3 = decide arrow, 4 = Lessons horn, 5 = Journey corner, 6 = the I orb, 7 = the AI orb. The two orbs split at the vertical through their overlap. The I orb's visible part is only about 32 px wide, under the 44 px minimum; the owner has been told. The "Evolving consolidations" heading is not clickable.
+- `02-pressed-state.png`: the pressed look. On black: a dashed cream outline on a dark amber fill. On white: a cream fill at 50%.
+
+### Rules that hold on every click screen
+- **Field** follows where the arrow head points: consolidate lands on black, decide on white. The Lessons and Journey wedges are black cosmos, so both land on black. The I orb sits on the black side (black), the AI orb on the white side (white).
+- **Bar and title:** the same as every inner screen: quiet "Home" and magnifier, a 20 px bold title, a cream hairline under it, the same row pattern.
+- **Colour:** amber text is tappable on black; bold black text is tappable on white.
+- **Back** returns to the landing.
+- **Text** on these screens is placeholder until the owner supplies the real content.
+
+## 07-arrows
+- `01-consolidations.png`: after tapping the consolidate arrow. Black field. Every consolidation across all topics, newest first. Each row has a muted line (topic and date) and the amber title with its stable number. Tapping a row opens that entry (`02-consolidations/03-entry-reading.png`).
+- `02-decisions.png`: after tapping the decide arrow. White field. Decisions, newest first. Each row has a muted date, a bold black title and a one-line grey reason cut with "...". Tapping a row opens it as a reading screen like `05-journal-entry`.
+
+## 08-corners
+- `01-lessons.png`: after tapping the Lessons horn. Black field. Each lesson is a short amber sentence (wraps to 2 lines) with a muted "from topic, entry number" line. Tapping a lesson opens its source entry.
+- `02-journey.png`: after tapping the Journey corner. Black field. A white hand-flowed vertical strip echoes the Journey corner's strip; amber dots on it mark dated milestones. The date is muted, the title amber, to the right of its dot. Tapping a milestone opens its entry.
+
+## 09-orbs
+- `01-about-me.png`: after tapping the I orb. Black field. An amber orb with the I, beside the title "About me", a cream hairline, cream body text and white bold subheads.
+- `02-about-ai.png`: after tapping the AI orb. White field. A cream orb with "AI" beside the title "About AI", then black body text and black bold subheads.
 
 ## Not designed yet
 - Where search is reached from on the landing.
