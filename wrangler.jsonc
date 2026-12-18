@@ -1,0 +1,6 @@
+{
+  "name": "learning-journal",
+  "compatibility_date": "2026-12-18",
+  "assets": { "directory": "/dev/shm/lj-site" },
+  "routes": [{ "pattern": "journal.munrhalls.com", "custom_domain": true }]
+}
