@@ -103,7 +103,7 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 | `tablet-landscape` | 8000x2640 | 960x600 | `tabl-` | `tabl-index.html`, ... |
 | `desktop-portrait` | 6080x5340 | 720x1280 | `desk-` | `desk-index.html`, ... |
 | `desktop-landscape` | 10560x3120 | 1280x720 | `deskl-` | `deskl-index.html`, ... |
-| `large-desktop` | 8000x1836 | 1920x1080 (canvas shows each frame at half size, 960x540) | `deskxl-` | `deskxl-index.html`, ... |
+| `large-desktop` | 8000x2440 | 1920x1080 (canvas shows each frame at half size, 960x540) | `deskxl-` | `deskxl-index.html`, ... |
 
 **Pages.** `public/` is served as is; no build. The floor of the site is `public/index.html`. A new screen is a new page in `public/` with the target's prefix, plus a frame at the end of its theme's column in that target's canvas file.
 
