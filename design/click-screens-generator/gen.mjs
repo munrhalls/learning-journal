@@ -2,6 +2,7 @@
 // from that size's own tokens (read off its existing pages). Usage: node gen.mjs <size> [outDir=../../public]
 // The mobile-portrait originals (public/consolidate.html ...) are the reference; every size keeps their structure and field rules.
 import fs from 'fs';
+import { ORD, MON, back, TOPICS, BLOCKS } from './shared.mjs';
 const SIZES = {
   'tablet-portrait': { prefix:'tab-', W:600, H:960, padX:40,
     bar:{ h:64, font:15, chev:16, mag:26, sw:1.4 }, barW:{ h:56 },
@@ -21,9 +22,16 @@ const SIZES = {
     row:{ numW:14, numGap:12, pad:7, meta:10, metaLh:13, title:14, titleLh:18, tm:1, reason:12, reasonLh:16 },
     body:{ p:14, plh:20, pmb:12, h2:15, h2lh:20, h2mt:18, h2mb:6, orb:36, orbGap:10, orbLine:8, all:true },
     jr:{ k:1, sx:10, pad:32, top:8 } },
+  'tablet-landscape': { prefix:'tabl-', W:960, H:600, split:{ paneW:340, padX:28,
+    bar:{ h:56, font:15, chev:16, ico:26, sw:1.4, gap:22 }, h1:{ size:30, lh:38, pt:6, pb:14, bw:2 },
+    row:{ h:64, meta:13, metaLh:16, title:20, titleLh:26, numW:22, numGap:14, hw:58, wtitle:18, wtitleLh:24, hl:84, ltitle:18, ltitleLh:24 },
+    jr:{ k:18/14 },
+    side:{ pad:'36px 64px 32px', max:'none', h1:32, h1lh:42, d:14, dmb:24, h2:21, h2lh:28, h2mt:28, h2mb:8, p:18, plh:29, pmb:16 },
+    about:{ pad:240, barH:60, top:72, orb:64, orbGap:16, orbLine:14, after:18 } } },
 };
 const size = process.argv[2], out = process.argv[3] || new URL('../../public/', import.meta.url).pathname;
-const T = SIZES[size]; if (!T) { console.error('unknown size', size); process.exit(1); }
+const T = SIZES[size];
+if (T && T.split) { const { build } = await import('./split.mjs'); build(T, out); process.exit(0); } if (!T) { console.error('unknown size', size); process.exit(1); }
 const chev = (c, n, sw) => `<svg viewBox="0 0 12 12" width="${n}" height="${n}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="M8,2 L4,6 L8,10"/></svg>`;
 const mag = (c, n, sw) => `<svg viewBox="0 0 16 16" width="${n}" height="${n}" fill="none" stroke="${c}" stroke-width="${sw}" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5,10.5 L14.5,14.5"/></svg>`;
 const { bar, barW, h1, row, body: B } = T;
@@ -67,10 +75,6 @@ ${inner}
 // rows that fit to ~87% of the height, as the mobile screens do
 const fit = (white, rowH) => Math.max(3, Math.floor((T.H * 0.9 - listTop(white)) / rowH));
 const cyc = (a, n) => Array.from({ length: n }, (_, i) => a[i % a.length]);
-const ORD = ['Latest','Second','Third','Fourth','Fifth','Sixth','Seventh','Eighth','Ninth','Tenth','Eleventh','Twelfth','Thirteenth','Fourteenth'];
-const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const back = days => { const d = new Date(Date.UTC(2026, 11, 7 - days)); return { s: `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`, y: `${MON[d.getUTCMonth()]} ${d.getUTCDate()}, 2026` }; };
-const TOPICS = ['data structures','system design','learning how to learn','UX design','general effectiveness','testing','building','AI'];
 const rowT = `.t{font-size:${row.title}px;line-height:${row.titleLh}px;margin:${row.tm}px 0}`;
 // 1 consolidate (black)
 {
@@ -109,12 +113,6 @@ const rowT = `.t{font-size:${row.title}px;line-height:${row.titleLh}px;margin:${
 // 5, 6 orbs
 const orb = (fill, t, tc) => `<svg viewBox="0 0 44 44" width="${B.orb}" height="${B.orb}"><circle cx="22" cy="22" r="22" fill="${fill}"/><text x="22" y="${t.length > 1 ? 27.5 : 28}" font-size="${t.length > 1 ? 16 : 18}" font-weight="bold" text-anchor="middle" fill="${tc}" font-family="sans-serif">${t}</text></svg>`;
 // body text blocks, added until the screen is about 82% full (mobile about screens end near 80%; 0.46 em is the measured mean glyph width)
-const BLOCKS = [[null,['Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.']],
- ['Ut enim ad minim',['Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.','Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.']],
- ['Excepteur sint',['Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.','Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.']],
- ['Nemo enim ipsam',['Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia consequuntur magni dolores eos.','Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit.']],
- ['At vero eos',['At vero eos et accusamus et iusto odio dignissimos ducimus qui blanditiis praesentium voluptatum deleniti atque corrupti.','Et harum quidem rerum facilis est et expedita distinctio nam libero tempore, cum soluta nobis est eligendi.']],
- ['Temporibus autem',['Temporibus autem quibusdam et aut officiis debitis aut rerum necessitatibus saepe eveniet ut et voluptates repudiandae sint.','Itaque earum rerum hic tenetur a sapiente delectus, ut aut reiciendis voluptatibus maiores alias.']]];
 function aboutBody(startY) {
   const w = T.W - 2 * T.padX, lines = t => Math.ceil(t.length * B.p * 0.46 / w);
   let y = startY, html = '';
