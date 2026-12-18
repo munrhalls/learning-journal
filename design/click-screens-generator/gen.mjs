@@ -28,6 +28,12 @@ const SIZES = {
     jr:{ k:18/14 },
     side:{ pad:'36px 64px 32px', max:'none', h1:32, h1lh:42, d:14, dmb:24, h2:21, h2lh:28, h2mt:28, h2mb:8, p:18, plh:29, pmb:16 },
     about:{ pad:240, barH:60, top:72, orb:64, orbGap:16, orbLine:14, after:18 } } },
+  'desktop-landscape': { prefix:'deskl-', W:1280, H:720, split:{ paneW:400, padX:28, rowPad:32,
+    bar:{ h:56, font:15, chev:16, ico:26, sw:1.4, gap:22 }, h1:{ size:30, lh:38, pt:6, pb:14, bw:2 },
+    row:{ h:68, meta:14, metaLh:18, title:22, titleLh:28, numW:22, numGap:16, hw:62, wtitle:19, wtitleLh:25, hl:88, ltitle:19, ltitleLh:25 },
+    jr:{ k:19/14 },
+    side:{ pad:'44px 80px 40px', max:'640px', h1:34, h1lh:42, d:14, dmb:24, h2:21, h2lh:28, h2mt:28, h2mb:8, p:18, plh:29, pmb:16 },
+    about:{ pad:320, barH:60, top:72, orb:64, orbGap:16, orbLine:14, after:18 } } },
 };
 const size = process.argv[2], out = process.argv[3] || new URL('../../public/', import.meta.url).pathname;
 const T = SIZES[size];
