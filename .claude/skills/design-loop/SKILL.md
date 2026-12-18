@@ -98,10 +98,10 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 | target | canvas | frame | page prefix | pages |
 |---|---|---|---|---|
 | `mobile-portrait` | 2740x2100 | 280x380 | none | `/`, `topic.html`, `entry.html`, `journal.html`, `search.html`, ... |
-| `mobile-landscape` | 3200x1020 | 380x280 | `land-` | `land-index.html`, ... |
-| `tablet-portrait` | 5120x3050 | 600x960 | `tab-` | `tab-index.html`, ... |
+| `mobile-landscape` | 3200x1670 | 380x280 | `land-` | `land-index.html`, ... |
+| `tablet-portrait` | 5120x5070 | 600x960 | `tab-` | `tab-index.html`, ... |
 | `tablet-landscape` | 7000x1980 | 960x600 | `tabl-` | `tabl-index.html`, ... |
-| `desktop-portrait` | 6080x4010 | 720x1280 | `desk-` | `desk-index.html`, ... |
+| `desktop-portrait` | 6080x5340 | 720x1280 | `desk-` | `desk-index.html`, ... |
 | `desktop-landscape` | 9240x2330 | 1280x720 | `deskl-` | `deskl-index.html`, ... |
 | `large-desktop` | 7000x1800 | 1920x1080 (canvas shows each frame at half size, 960x540) | `deskxl-` | `deskxl-index.html`, ... |
 

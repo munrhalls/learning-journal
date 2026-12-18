@@ -27,9 +27,12 @@ Titles are placeholders; text in the reading screens is lorem ipsum.
 ## 02-consolidations
 - `01-topic-entries.png`: after tapping a topic.
 - `02-entry-reading.png`: an entry, with "Newer" and "Older" at its end.
+- `04-topic-entries-long-titles.png`: long titles wrap to 2 lines, then "..."; the number stays on the top line of its row.
+- `05-entry-reading-long-title.png`: a long title wraps in full and pushes the rest down.
 
 ## 03-search
 - `01-search-empty.png`, `02-search-results.png`.
+- `03-search-results-long-titles.png`: titles wrap to 2 lines, then "..."; the snippet stays on one line.
 
 ## 04-learning-journal
 - `01-months.png`, `02-month-long-scrolled.png` (pinned month row with "all months"), `03-all-months.png`.
