@@ -9,9 +9,11 @@ const image = prefix + "/1200x600/1200.webp";
 const video = "https://www.youtube.com/watch?v=abc12345_-Z&t=15";
 
 function page(body) {
+  const post = { title: "Test", date: "2026-12-18", body };
   return renderPost({
-    post: { title: "Test", date: "2026-12-18", body },
-    number: null, newer: null, older: null, back: { href: "/", label: "Home" },
+    mode: "post", title: "Test", name: "Cat", back: { href: "/c/1", label: "Cat" }, rail: { items: [] },
+    rows: [{ href: "/p/t", title: "Test", number: null, date: post.date }], selectedIndex: 0,
+    selected: { post, number: null, href: "/p/t", newer: null, older: null },
   });
 }
 

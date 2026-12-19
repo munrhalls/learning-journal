@@ -24,15 +24,24 @@ function post(overrides) {
 }
 
 // Pure serialisers, so every assertion can be exact.
+const postStub = (a) =>
+  "POST:" + a.selected.post.slug + ":n=" + a.selected.number + ":back=" + a.back.href + "," + a.back.label +
+  ":newer=" + (a.selected.newer ? a.selected.newer.href : "-") + ":older=" + (a.selected.older ? a.selected.older.href : "-");
+const listStub = (a) => "LIST:" + a.title + ":" + a.rows.map((r) => r.number + "=" + r.title).join(",");
 const templates = {
   index: (a) =>
     "INDEX:" + a.posts.map((p) => p.slug).join(",") + "|" + a.nav.map((n) => n.href).join(","),
-  list: (a) => "LIST:" + a.title + ":" + a.rows.map((r) => r.number + "=" + r.title).join(","),
+  list: listStub,
+  post: postStub,
+  // Page sections render through section(key, input); the journal has its own renderer.
+  section: (key, a) => (a.mode === "post" ? postStub(a) : listStub(a)),
+  journal: (a) =>
+    a.mode === "post"
+      ? postStub(a)
+      : "LIST:" + a.title + ":" + a.months.flatMap((m) => m.entries).map((e) => "null=" + e.title).join(","),
+  about: (a) => "ABOUT:" + a.key + ":" + a.posts.map((p) => p.slug).join(","),
   consolidations: (a) =>
-    "CONS:" + a.rows.map((r) => r.categoryName + "/" + r.number + "/" + r.date + "/" + r.title).join(","),
-  post: (a) =>
-    "POST:" + a.post.slug + ":n=" + a.number + ":back=" + a.back.href + "," + a.back.label +
-    ":newer=" + (a.newer ? a.newer.href : "-") + ":older=" + (a.older ? a.older.href : "-"),
+    "CONS:" + a.rows.map((r) => r.sectionName + "/" + r.number + "/" + r.date + "/" + r.title).join(","),
 };
 
 // Cat A (id 3): a1 is number 1; a2 and a3 share a date, so id breaks the tie (a2 = 2, a3 = 3).

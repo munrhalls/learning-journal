@@ -78,7 +78,7 @@ test("the consolidations page lists every category post, newest first", async ()
   const { store } = await fixture();
   const cons = (await siteOf(store)).get("consolidations.html");
 
-  const order = ["</b>Two</div>", "</b>Three</div>", "</b>One</div>"].map((needle) => cons.indexOf(needle));
+  const order = [">Two</a></div>", ">Three</a></div>", ">One</a></div>"].map((needle) => cons.indexOf(needle));
   assert.ok(order.every((index) => index !== -1));
   assert.ok(order[0] < order[1] && order[1] < order[2]);
   assert.ok(cons.includes("Data structures · Dec 3"));
@@ -91,11 +91,11 @@ test("a page section lists its posts unnumbered, and its post page goes back to 
   const files = await siteOf(store);
 
   const journal = files.get("journal.html");
-  assert.ok(journal.includes("<span>Journal one</span>"));
+  assert.ok(journal.includes('>Journal one</a>'));
   assert.equal(journal.includes("<b>"), false);
 
   const post = files.get(`p/${journalOne.slug}.html`);
-  assert.ok(post.includes('<a class="bk" href="/journal">'));
+  assert.ok(post.includes('<a class="lj-bk" href="/journal">'));
 });
 
 test("deleting a category removes its posts from the site and lists them as orphans", async () => {
@@ -109,9 +109,9 @@ test("deleting a category removes its posts from the site and lists them as orph
   assert.equal(files.has(`p/${three.slug}.html`), true);
 
   const cons = files.get("consolidations.html");
-  assert.ok(cons.includes("</b>Three</div>"));
-  assert.equal(cons.includes("</b>Two</div>"), false);
-  assert.equal(cons.includes("</b>One</div>"), false);
+  assert.ok(cons.includes(">Three</a></div>"));
+  assert.equal(cons.includes(">Two</a></div>"), false);
+  assert.equal(cons.includes(">One</a></div>"), false);
 
   assert.deepEqual(await orphanIds(store), [one.id, two.id, draft.id].sort((x, y) => x - y));
   assert.ok(files.has(`c/${b.id}.html`));
