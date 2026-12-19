@@ -29,14 +29,22 @@ test("renderBody treats \\r\\n line endings like \\n", () => {
   assert.equal(renderBody("one\r\ntwo\r\n\r\nthree"), renderBody("one\ntwo\n\nthree"));
 });
 
+// A post page is the designed reading screen (entry-end mock) filled with the post; one block per device size.
 function postPage(overrides = {}) {
+  const post = overrides.post ?? { title: "T", date: "2026-12-18", body: "hello" };
+  const number = overrides.number ?? null;
+  const back = overrides.back ?? { href: "/c/1", label: "Cat" };
+  const newer = overrides.newer ?? null;
+  const older = overrides.older ?? null;
   return renderPost({
-    post: { title: "T", date: "2026-12-18", body: "hello" },
-    number: null,
-    back: { href: "/c/1", label: "Cat" },
-    newer: null,
-    older: null,
-    ...overrides,
+    mode: "post",
+    title: post.title,
+    name: "Cat",
+    back,
+    rows: [{ href: "/p/t", title: post.title, number, date: post.date }],
+    rail: { items: [] },
+    selectedIndex: 0,
+    selected: { post, number, href: "/p/t", newer, older },
   });
 }
 
@@ -60,42 +68,43 @@ test("renderPost shows the published date in long form", () => {
   assert.ok(html.includes('<div class="d">Published Dec 7, 2026</div>'));
 });
 
-test("renderPost renders the body inside the article", () => {
+test("renderPost renders the body inside the reading pane", () => {
   const html = postPage();
-  assert.ok(html.includes('<article class="entry">'));
-  assert.ok(html.indexOf('<article class="entry">') < html.indexOf("<p>hello</p>"));
-  assert.ok(html.indexOf("<p>hello</p>") < html.indexOf("</article>"));
+  const pane = html.indexOf("data-lj-pane");
+  assert.ok(pane !== -1);
+  assert.ok(pane < html.indexOf("<p>hello</p>"));
 });
 
-test("renderPost has no nav when there is neither newer nor older", () => {
-  assert.equal(postPage().includes('<nav class="nav">'), false);
+test("renderPost has no newer/older links when there is neither newer nor older", () => {
+  assert.equal(postPage().includes("Newer"), false);
+  assert.equal(postPage().includes("Older"), false);
 });
 
-test("renderPost lists newer before older, each with label, escaped title, href and bold number", () => {
+test("renderPost lists newer before older, each with label, escaped title and href", () => {
   const html = postPage({
     newer: { href: "/p/n", title: "N <x>", number: 5 },
     older: { href: "/p/o", title: "O", number: 3 },
   });
-  assert.ok(html.includes('<a href="/p/n"><span class="l">Newer</span><span class="r"><b>5</b> N &lt;x&gt;</span>'));
-  assert.ok(html.includes('<a href="/p/o"><span class="l">Older</span><span class="r"><b>3</b> O</span>'));
+  assert.ok(html.includes('<a href="/p/n"><span class="l">Newer</span><span class="r"><b>5</b>N &lt;x&gt;</span>'));
+  assert.ok(html.includes('<a href="/p/o"><span class="l">Older</span><span class="r"><b>3</b>O</span>'));
   assert.ok(html.indexOf("Newer") < html.indexOf("Older"));
 });
 
 test("renderPost shows only the row for a single neighbour", () => {
   const newerOnly = postPage({ newer: { href: "/p/n", title: "N", number: null } });
-  assert.ok(newerOnly.includes('<a href="/p/n"><span class="l">Newer</span><span class="r">N</span>'));
+  assert.ok(newerOnly.includes('<span class="l">Newer</span><span class="r">N</span>'));
   assert.equal(newerOnly.includes("Older"), false);
 
   const olderOnly = postPage({ older: { href: "/p/o", title: "O", number: null } });
-  assert.ok(olderOnly.includes('<a href="/p/o"><span class="l">Older</span><span class="r">O</span>'));
+  assert.ok(olderOnly.includes('<span class="l">Older</span><span class="r">O</span>'));
   assert.equal(olderOnly.includes("Newer"), false);
 });
 
 test("renderPost header has the back link and a Home link", () => {
   const html = postPage();
-  assert.ok(html.includes('<a class="bk" href="/c/1">'));
+  assert.ok(html.includes('<a class="lj-bk" href="/c/1">'));
   assert.ok(html.includes("<span>Cat</span></a>"));
-  assert.ok(html.includes('<a href="/" aria-label="Home">'));
+  assert.ok(html.includes('<a class="lj-hm" href="/" aria-label="Home">'));
 });
 
 test("renderIndex shows an empty note when there are no posts", () => {
@@ -134,7 +143,7 @@ test("renderIndex has no nav when no nav items are given", () => {
   assert.equal(renderIndex({ posts: [] }).includes("<nav"), false);
 });
 
-test("templates exposes exactly the five renderers, each a function", () => {
-  assert.deepEqual(Object.keys(templates).sort(), ["consolidations", "index", "landing", "list", "post"]);
+test("templates exposes exactly the renderers the builder uses, each a function", () => {
+  assert.deepEqual(Object.keys(templates).sort(), ["about", "consolidations", "index", "journal", "landing", "list", "post", "section"]);
   for (const render of Object.values(templates)) assert.equal(typeof render, "function");
 });

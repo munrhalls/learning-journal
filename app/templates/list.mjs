@@ -1,19 +1,14 @@
-import { escapeHtml } from "./escape.mjs";
-import { renderDocument, renderHeader } from "./layout.mjs";
+import { renderSectionPage } from "./section-page.mjs";
 
-// back = { href, label }; rows = [{ href, title, number }], number is an integer or null.
-export function renderList({ title, back, rows }) {
-  const header = renderHeader({ back, home: false });
-  const heading = `<h1>${escapeHtml(title)}</h1>`;
-  const body =
-    rows.length > 0
-      ? `<div class="rows">\n${rows.map(renderRow).join("\n")}\n</div>`
-      : `<p class="empty">No posts yet.</p>`;
-  const main = [header, heading, body].join("\n");
-  return renderDocument({ title, main });
+// Category list (/c/<id>) and the post page of a category (/p/<slug>). The mocks: topic-long and entry-end.
+// Single-column sizes show the list on the list page and only the reading screen on the post page;
+// the two- and three-pane sizes show list and reading pane together, the selected row marked.
+const CATEGORY = { list: "topic-long", post: "entry-end" };
+
+// input: { mode: "list"|"post", title, name, back, rows, selected, selectedIndex?, rail, notes }
+// rows: [{ href, title, number, date }]; selected: { post, number, href, newer, older } | null
+export function renderCategory(input) {
+  return renderSectionPage(CATEGORY, input);
 }
 
-function renderRow({ href, title, number }) {
-  const num = number !== null ? `<b>${number}</b>` : "";
-  return `<a href="${escapeHtml(href)}">${num}<span>${escapeHtml(title)}</span></a>`;
-}
+export const renderList = (input) => renderCategory({ ...input, mode: "list" });

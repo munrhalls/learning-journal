@@ -1,0 +1,99 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { gzipSync } from "node:zlib";
+import { journalMonths } from "../app/builder/views.mjs";
+import { candidates, getDesignDir, setDesignDir } from "../app/builder/mocks.mjs";
+import { build } from "../app/builder/build.mjs";
+import { templates } from "../app/templates/templates.mjs";
+import { SIZES } from "../app/templates/sizes.mjs";
+
+const size = (id) => SIZES.find((s) => s.id === id);
+
+test("journal grouping: months newest first, open month = month of the newest entry", () => {
+  const rows = [
+    { href: "/p/a", title: "A", date: "2026-12-18" },
+    { href: "/p/b", title: "B", date: "2026-12-02" },
+    { href: "/p/c", title: "C", date: "2026-11-30" },
+    { href: "/p/d", title: "D", date: "2025-12-31" },
+  ];
+  const { months, openKey } = journalMonths(rows);
+  assert.deepEqual(months.map((m) => [m.key, m.label, m.entries.length]), [
+    ["2026-12", "December 2026", 2],
+    ["2026-11", "November 2026", 1],
+    ["2025-12", "December 2025", 1],
+  ]);
+  assert.deepEqual(months[0].entries.map((e) => e.title), ["A", "B"]);
+  assert.equal(openKey, "2026-12");
+  assert.equal(journalMonths(rows, "2026-11").openKey, "2026-11");
+  assert.deepEqual(journalMonths([]), { months: [], openKey: null });
+  assert.throws(() => journalMonths([{ href: "/", title: "x", date: "2026-13-01" }]), /Invalid date/);
+});
+
+test("a size without a mock falls back to the nearest smaller size of its orientation, then mobile-portrait", () => {
+  assert.deepEqual(candidates(size("desktop-landscape")).map((s) => s.id), ["desktop-landscape", "tablet-landscape", "mobile-landscape", "mobile-portrait"]);
+  assert.deepEqual(candidates(size("tablet-portrait")).map((s) => s.id), ["tablet-portrait", "mobile-portrait", "mobile-portrait"]);
+  assert.deepEqual(candidates(size("large-desktop")).map((s) => s.id).slice(0, 3), ["large-desktop", "desktop-landscape", "tablet-landscape"]);
+});
+
+const sections = [
+  { id: 1, name: "Learning journal", kind: "page", ord: 1, key: "journal" },
+  { id: 3, name: "Cat <A>", kind: "category", ord: 2 },
+];
+const posts = [
+  { id: 1, slug: "a1", title: "A1 <script>x</script>", date: "2026-12-01", sectionId: 3, status: "live", body: "hi" },
+  { id: 2, slug: "j1", title: "J1", date: "2026-12-02", sectionId: 1, status: "live", body: "yo" },
+];
+
+test("the built pages take their CSS from the mocks at build time: a colour change in a copy of the mocks shows up", () => {
+  const real = getDesignDir();
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "lj-mocks-"));
+  try {
+    for (const f of fs.readdirSync(real)) if (f.endsWith(".html")) fs.copyFileSync(path.join(real, f), path.join(copy, f));
+    setDesignDir(copy);
+    const before = build({ sections, posts }, templates).get("c/3.html");
+    const file = path.join(copy, "topic-long.html");
+    const css = fs.readFileSync(file, "utf8");
+    assert.ok(css.includes("#ffb000"));
+    fs.writeFileSync(file, css.replaceAll("#ffb000", "#12ab34"));
+    const after = build({ sections, posts }, templates).get("c/3.html");
+    assert.equal(before.includes("#12ab34"), false);
+    assert.ok(after.includes("#12ab34"));
+  } finally {
+    setDesignDir(real);
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test("a missing mock fails the build and names the file", () => {
+  const real = getDesignDir();
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), "lj-mocks-"));
+  try {
+    setDesignDir(copy);
+    assert.throws(() => build({ sections, posts }, templates), /design mock missing: public\/.*\.html/);
+  } finally {
+    setDesignDir(real);
+    fs.rmSync(copy, { recursive: true, force: true });
+  }
+});
+
+test("user text is escaped on category, journal and post pages; each page stays under 100 KB compressed", () => {
+  const files = build({ sections, posts }, templates);
+  for (const file of ["c/3.html", "p/a1.html", "journal.html", "p/j1.html", "consolidations.html"]) {
+    const html = files.get(file);
+    assert.equal(html.includes("<script>x"), false, file);
+    assert.equal(html.includes("<Cat"), false, file);
+    assert.ok(gzipSync(html).length < 100 * 1024, file);
+  }
+  assert.ok(files.get("c/3.html").includes("Cat &lt;A&gt;"));
+  assert.ok(files.get("p/a1.html").includes("A1 &lt;script&gt;x&lt;/script&gt;"));
+});
+
+test("the journal page opens the month of the newest live entry", () => {
+  const more = [...posts, { id: 3, slug: "j0", title: "J0", date: "2026-10-05", sectionId: 1, status: "live", body: "" }];
+  const html = build({ sections, posts: more }, templates).get("journal.html");
+  assert.ok(/lj-mo lj-open" data-m="2026-12"/.test(html));
+  assert.equal(/lj-mo lj-open" data-m="2026-10"/.test(html), false);
+});
