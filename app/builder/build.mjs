@@ -10,7 +10,7 @@ import {
   sectionPath,
 } from "../store/urls.mjs";
 import { plainExcerpt } from "../templates/format.mjs";
-import { journalMonths, orderPosts, sectionViews } from "./views.mjs";
+import { journalMonths, landingView, orderPosts, sectionViews } from "./views.mjs";
 
 export { orderPosts } from "./views.mjs";
 
@@ -35,7 +35,13 @@ export function build(snapshot, templates) {
     ...lists.filter(({ section }) => section.kind === "category").map(({ section }) => navItem(section)),
     ...lists.filter(({ section }) => section.kind === "page").map(({ section }) => navItem(section)),
   ];
-  files.set("index.html", templates.index({ posts: orderPosts(publishable), nav }));
+  const orderedPosts = orderPosts(publishable);
+  if (templates.landing) {
+    const view = landingView(snapshot, { section: sectionHref, post: postHref });
+    for (const [file, contents] of templates.landing({ view, nav, posts: orderedPosts })) files.set(file, contents);
+  } else {
+    files.set("index.html", templates.index({ posts: orderedPosts, nav }));
+  }
 
   const categories = lists.filter(({ section }) => section.kind === "category");
   const categoryRail = (current) => ({
