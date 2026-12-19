@@ -19,7 +19,7 @@ export const BASE_CSS = [
   ".lj-bk{display:flex;align-items:center;gap:inherit;color:inherit;text-decoration:none;position:relative}",
   ".lj-bk::after,.lj-hm::after{content:\"\";position:absolute;inset:-6px -8px}",
   ".lj-hm{display:flex;position:relative;color:inherit}",
-  ".lj-x{margin:12px 0;opacity:.6;font-size:14px}",
+  ".lj-x{opacity:.6;font-size:14px;pointer-events:none}",
   "a[href]{text-decoration:none}",
   "[data-lj-pane] :is(p,li,blockquote) a{color:inherit;text-decoration:underline}",
   "[data-lj-pane]{overflow-wrap:anywhere}",
