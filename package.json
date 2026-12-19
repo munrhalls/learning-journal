@@ -7,7 +7,8 @@
   },
   "scripts": {
     "start": "node app/admin/main.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "publish": "node app/publisher/main.mjs"
   },
   "dependencies": {
     "markdown-it": "15.1.0",
