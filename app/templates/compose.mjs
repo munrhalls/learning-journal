@@ -50,6 +50,11 @@ function bodyTypeCss(mockCss) {
   return `[data-lj-pane] ul,[data-lj-pane] ol{${type}margin:0 0 ${gap ?? "12px"};padding-left:1.5em}[data-lj-pane] pre,[data-lj-pane] blockquote{${line ? `line-height:${line};` : ""}}`;
 }
 
+// The mocks fix a list row's height for one-line titles; a longer title must grow the row instead of running into the next.
+function growRows(mockCss) {
+  return mockCss.replace(/(#(?:l|li|m)\s+(?:\.e|li)\{[^}]*?)(?<![-\w])height:(\d+px)/g, "$1min-height:$2");
+}
+
 // page: mock page name, or (size) => name. fill(dom, { size, file }) mutates the fresh body tree.
 export function composePage({ title, page, fill, notes, preconnect, scripts = "", extraCss = "" }) {
   const copies = new Map();
@@ -61,7 +66,7 @@ export function composePage({ title, page, fill, notes, preconnect, scripts = ""
     const html = mock.dom.children.map(serialize).join("");
     if (!copies.has(html)) copies.set(html, []);
     copies.get(html).push(size);
-    css += `@media ${size.media}{${mock.css}\n${bodyTypeCss(mock.css)}}\n`;
+    css += `@media ${size.media}{${growRows(mock.css)}\n${bodyTypeCss(mock.css)}}\n`;
   }
   let body = "";
   let show = "";
