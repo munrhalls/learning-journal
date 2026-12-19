@@ -118,8 +118,9 @@ export function fillRows(dom, selectors, items, file, { fixedHeights = false } =
   const first = parent.children.indexOf(template);
   parent.children = parent.children.filter((c) => !rows.includes(c));
   if (made.length === 0) {
-    const tag = parent.tag === "ul" ? "li" : "div";
-    parent.children.splice(first, 0, el(tag, { class: "lj-x" }, [text("No posts yet.")]));
+    // Same tag and class as the design's row, so the message sits at the row's inset at every size.
+    const cls = [template.attrs.class, "lj-x"].filter(Boolean).join(" ");
+    parent.children.splice(first, 0, el(template.tag, { class: cls }, [text("No posts yet.")]));
   }
   parent.children.splice(first, 0, ...made);
   return made;
