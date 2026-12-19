@@ -52,7 +52,7 @@ function parseAttrs(source) {
   const attrs = {};
   const re = /([^\s=/"'<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?/g;
   let m;
-  while ((m = re.exec(source))) attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4] ?? "";
+  while ((m = re.exec(source))) attrs[m[1]] = m[2] ?? m[3] ?? m[4] ?? "";
   return attrs;
 }
 

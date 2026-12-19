@@ -60,7 +60,7 @@ export function fillSection(dom, spec, file) {
   const pane = findPane(dom);
   const hasPanes = Boolean(query(dom, "#l") || query(dom, "#m"));
   // A single-column reading screen (rowsOptional, no panes) has no list to fill.
-  if (spec.rows && !(spec.rowsOptional && !hasPanes)) fillRows(dom, spec.rowSelectors, spec.rows, file);
+  if (spec.rows && !(spec.rowsOptional && !hasPanes)) fillRows(dom, spec.rowSelectors, spec.rows, file, { fixedHeights: spec.strip });
   fillHeading(dom, pane, spec.heading, file);
   if (pane) {
     if (spec.pane) fillPane(pane, spec.pane, file);
@@ -98,7 +98,7 @@ export function renderSectionPage(kind, input) {
     notes,
     preconnect: resources.images && MEDIA_ORIGIN,
     scripts: resources.video ? `${VIDEO_SCRIPT}\n` : "",
-    fill: (dom, { file }) =>
+    fill: (dom, { file, size }) =>
       fillSection(
         dom,
         {
@@ -109,7 +109,7 @@ export function renderSectionPage(kind, input) {
           pane,
           rail,
           back,
-          strip: kind.strip === true,
+          strip: kind.strip === true && pick(size) === kind.list,
         },
         file,
       ),

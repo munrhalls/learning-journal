@@ -9,7 +9,8 @@ import {
   sectionHref,
   sectionPath,
 } from "../store/urls.mjs";
-import { orderPosts, sectionViews } from "./views.mjs";
+import { plainExcerpt } from "../templates/format.mjs";
+import { journalMonths, orderPosts, sectionViews } from "./views.mjs";
 
 export { orderPosts } from "./views.mjs";
 
@@ -36,46 +37,95 @@ export function build(snapshot, templates) {
   ];
   files.set("index.html", templates.index({ posts: orderPosts(publishable), nav }));
 
+  const categories = lists.filter(({ section }) => section.kind === "category");
+  const categoryRail = (current) => ({
+    items: categories.map(({ section, rows }) => ({
+      label: section.name,
+      href: sectionHref(section),
+      count: rows.length,
+      on: section === current,
+    })),
+  });
+  const allRail = (href, count) => ({ items: [{ label: null, href, count, on: true }] });
+
   files.set(
     CONSOLIDATIONS_PATH,
     templates.consolidations({
-      rows: consolidations.map(({ post, number, section }) => ({
-        href: postHref(post),
-        title: post.title,
-        number,
-        categoryName: section.name,
-        date: post.date,
-      })),
+      mode: "list",
+      title: "Consolidations",
+      name: "Consolidations",
+      back: { href: "/", label: "Home" },
+      rows: consolidations.map(({ post, number, section }) => rowData(post, number, section.name)),
+      selected: consolidations.length
+        ? { ...rowData(consolidations[0].post, consolidations[0].number, consolidations[0].section.name), post: consolidations[0].post, newer: null, older: null }
+        : null,
+      rail: {
+        items: [
+          { label: null, href: CONSOLIDATIONS_HREF, count: consolidations.length, on: true },
+          ...categories.map(({ section, rows }) => ({ label: section.name, href: sectionHref(section), count: rows.length })),
+        ],
+      },
     }),
   );
 
   for (const { section, rows } of lists) {
-    files.set(
-      sectionPath(section),
-      templates.list({
-        title: section.name,
-        back: { href: "/", label: "Home" },
-        rows: rows.map((row) => ({ href: postHref(row.post), title: row.post.title, number: row.number })),
-      }),
-    );
-  }
+    const data = rows.map((row) => rowData(row.post, row.number, section.name));
+    const select = (index) => selection(rows[index], data[index]);
+    const common = { name: section.name, rows: data };
+    const key = section.kind === "page" ? section.key : null;
+    const rail = key === "journal" ? null : key ? allRail(sectionHref(section), rows.length) : categoryRail(section);
+    const home = { href: "/", label: "Home" };
+    const own = { href: sectionHref(section), label: section.name };
 
-  for (const { section, rows } of lists) {
-    for (const row of rows) {
-      files.set(
-        `p/${row.post.slug}.html`,
-        templates.post({
-          post: row.post,
-          number: row.number,
-          back: { href: sectionHref(section), label: section.name },
-          newer: refOrNull(row.newer),
-          older: refOrNull(row.older),
-        }),
+    if (key === "i" || key === "ai") {
+      files.set(sectionPath(section), templates.about({ key, title: section.name, posts: rows.map((row) => row.post) }));
+      rows.forEach((row) =>
+        files.set(`p/${row.post.slug}.html`, templates.about({ key, title: row.post.title, posts: [row.post] })),
       );
+    } else if (key === "journal") {
+      const entries = data.map(({ href, title, date }) => ({ href, title, date }));
+      const { months, openKey } = journalMonths(entries);
+      files.set(
+        sectionPath(section),
+        templates.journal({ mode: "list", title: section.name, back: home, months, openKey, selected: rows.length ? select(0) : null }),
+      );
+      rows.forEach((row, index) => {
+        const open = journalMonths(entries, row.post.date.slice(0, 7));
+        files.set(
+          `p/${row.post.slug}.html`,
+          templates.journal({ mode: "post", title: row.post.title, back: own, months: open.months, openKey: open.openKey, selected: select(index) }),
+        );
+      });
+    } else {
+      const listInput = { ...common, mode: "list", title: section.name, back: home, rail, selected: rows.length ? select(0) : null };
+      const render = (input) =>
+        key ? templates.section(key, input) : input.mode === "post" ? templates.post(input) : templates.list(input);
+      files.set(sectionPath(section), render(listInput));
+      rows.forEach((row, index) => {
+        files.set(
+          `p/${row.post.slug}.html`,
+          render({ ...common, mode: "post", title: row.post.title, back: own, rail, selectedIndex: index, selected: select(index) }),
+        );
+      });
     }
   }
 
   return files;
+}
+
+function rowData(post, number, sectionName) {
+  return {
+    href: postHref(post),
+    title: post.title,
+    number,
+    date: post.date,
+    excerpt: plainExcerpt(post.body),
+    sectionName,
+  };
+}
+
+function selection(row, data) {
+  return { ...data, post: row.post, newer: refOrNull(row.newer), older: refOrNull(row.older) };
 }
 
 function navItem(section) {

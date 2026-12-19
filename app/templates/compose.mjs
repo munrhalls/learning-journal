@@ -5,6 +5,7 @@
 import { serialize } from "../builder/dom.mjs";
 import { loadMock } from "../builder/mocks.mjs";
 import { escapeHtml } from "./escape.mjs";
+import "./hand.mjs";
 import { SIZES } from "./sizes.mjs";
 
 // Small override layer: only what the mocks cannot carry (frames become the viewport, links, rich body content).

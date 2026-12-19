@@ -49,3 +49,25 @@ export function sectionViews(snapshot) {
 
   return { lists, consolidations };
 }
+
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// Journal grouping. rows: newest-first [{ href, title, date }] ("YYYY-MM-DD"). Returns
+// { months: [{ key: "YYYY-MM", label: "December 2026", entries }], openKey } with months newest first and
+// openKey = the month of the newest entry (null when there are none). `pinned` (a month key) overrides the open month.
+export function journalMonths(rows, pinned = null) {
+  const months = [];
+  for (const row of rows) {
+    const key = row.date.slice(0, 7);
+    let month = months.find((m) => m.key === key);
+    if (!month) {
+      const name = MONTH_NAMES[Number(key.slice(5, 7)) - 1];
+      if (!name) throw new Error(`Invalid date: ${row.date}`);
+      month = { key, label: `${name} ${key.slice(0, 4)}`, entries: [] };
+      months.push(month);
+    }
+    month.entries.push(row);
+  }
+  months.sort((x, y) => (x.key < y.key ? 1 : x.key > y.key ? -1 : 0));
+  return { months, openKey: pinned ?? months[0]?.key ?? null };
+}

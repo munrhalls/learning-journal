@@ -91,7 +91,7 @@ function walkText(node, fn) {
 
 // Replaces the run of sibling rows (matched by selector) with one filled clone of the first row per item.
 // items: [{ ctx, on }]. Returns the new row elements. Throws if the mock has no such rows.
-export function fillRows(dom, selectors, items, file) {
+export function fillRows(dom, selectors, items, file, { fixedHeights = false } = {}) {
   const list = Array.isArray(selectors) ? selectors : [selectors];
   let rows = [];
   for (const selector of list) {
@@ -107,6 +107,9 @@ export function fillRows(dom, selectors, items, file) {
     const row = clone(template);
     removeClass(row, "on");
     if (on) addClass(row, "on");
+    // The mocks fix a row's height for one-line titles; a longer title must grow the row. (Strip rows stay fixed:
+    // the dots sit at one row pitch.)
+    if (!fixedHeights && row.attrs.style) row.attrs.style = row.attrs.style.replace(/(^|;)\s*height:/, "$1min-height:");
     fillTexts(row, { link: row.tag !== "a", ...ctx }, file);
     if (row.tag === "a") row.attrs.href = ctx.href;
     else addClass(row, "lj-r");
@@ -245,13 +248,15 @@ export function fillRail(dom, { label, items }, file) {
   if (k && label) k.children = [text(escapeHtml(label))];
   const rows = queryAll(rail, ".i");
   if (rows.length === 0) throw new Error(`design mock public/${file}: rail has no .i items`);
-  const template = rows[0];
-  const hasCount = query(template, ".n") !== null;
-  const made = items.map((item) => {
+  // The first item may be an "All ..." row with a count; the others follow the mock's second row when it has one.
+  const made = items.map((item, index) => {
+    const template = rows[index === 0 ? 0 : Math.min(1, rows.length - 1)];
+    const hasCount = query(template, ".n") !== null;
     const row = clone(template);
     removeClass(row, "on");
     if (item.on) addClass(row, "on");
     addClass(row, "lj-r");
+    Object.assign(row.attrs, item.attrs ?? {});
     const n = query(row, ".n");
     const labelNode = row.children.find((c) => c.type === "text" && c.value.trim() !== "");
     if (!labelNode) throw new Error(`design mock public/${file}: rail item has no label text`);
@@ -263,8 +268,8 @@ export function fillRail(dom, { label, items }, file) {
     }
     return row;
   });
-  const parent = parentOf(rail, template) ?? rail;
-  const first = parent.children.indexOf(template);
+  const parent = parentOf(rail, rows[0]) ?? rail;
+  const first = parent.children.indexOf(rows[0]);
   parent.children = parent.children.filter((c) => !rows.includes(c));
   parent.children.splice(first, 0, ...made);
   return true;

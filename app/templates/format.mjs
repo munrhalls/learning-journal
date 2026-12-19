@@ -26,3 +26,20 @@ export function longDate(iso) {
   const { month, day, year } = parse(iso);
   return `${month} ${day}, ${year}`;
 }
+
+// One plain-text line from a Markdown body for list rows (Decisions): the first prose paragraph, markup removed.
+// The row's CSS cuts it to one line; this only caps the length.
+export function plainExcerpt(markdown, max = 160) {
+  for (const line of String(markdown).split("\n")) {
+    const trimmed = line.trim();
+    if (trimmed === "" || /^(#|!\[|```|https?:\/\/\S+$)/.test(trimmed)) continue;
+    const plain = trimmed
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[*_`>#]/g, "")
+      .replace(/^[-+]\s+|^\d+\.\s+/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (plain !== "") return plain.slice(0, max);
+  }
+  return "";
+}
