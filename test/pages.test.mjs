@@ -97,3 +97,34 @@ test("the journal page opens the month of the newest live entry", () => {
   assert.ok(/lj-mo lj-open" data-m="2026-12"/.test(html));
   assert.equal(/lj-mo lj-open" data-m="2026-10"/.test(html), false);
 });
+
+test("Journey lists live posts newest first and updates links and details after edits and deletion", () => {
+  const journey = { id: 8, name: "Journey", kind: "page", ord: 2, key: "journey" };
+  const base = [
+    { id: 1, slug: "older-step", title: "Older step", date: "2026-03-01", sectionId: 8, status: "live", body: "Older." },
+    { id: 2, slug: "newer-step", title: "Newer step", date: "2026-04-01", sectionId: 8, status: "live", body: "**Rich** body." },
+    { id: 3, slug: "private-step", title: "Private step", date: "2026-05-01", sectionId: 8, status: "draft", body: "Draft." },
+    { id: 4, slug: "journal-step", title: "Journal step", date: "2026-06-01", sectionId: 1, status: "live", body: "Journal." },
+  ];
+  const source = (items) => ({ sections: [...sections, journey], posts: items });
+  const files = build(source(base), templates);
+  const list = files.get("journey.html");
+  assert.ok(list.indexOf("/p/newer-step") < list.indexOf("/p/older-step"));
+  assert.equal(list.includes("private-step"), false);
+  assert.equal(list.includes("/p/journal-step"), false);
+
+  const edited = base.map((post) => post.slug === "newer-step"
+    ? { ...post, title: "Edited <Step>", body: "A **strong** update." }
+    : post);
+  const changed = build(source(edited), templates);
+  assert.ok(changed.get("journey.html").includes("Edited &lt;Step&gt;"));
+  const detail = changed.get("p/newer-step.html");
+  assert.ok(detail.includes("Edited &lt;Step&gt;"));
+  assert.match(detail, /<strong>strong<\/strong>/);
+  assert.ok(detail.includes('href="/journey"'));
+  assert.ok(detail.includes('href="/p/older-step"'));
+
+  const deleted = build(source(edited.filter((post) => post.slug !== "newer-step")), templates);
+  assert.equal(deleted.has("p/newer-step.html"), false);
+  assert.equal(deleted.get("journey.html").includes("/p/newer-step"), false);
+});
