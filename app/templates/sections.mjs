@@ -1,4 +1,4 @@
-import { hasPanes, renderSectionPage } from "./section-page.mjs";
+import { ENTRY_NAV_CSS, hasPanes, renderSectionPage } from "./section-page.mjs";
 
 // Decisions, Lessons, Journey and Time: the list look from the mocks, the list mechanism of every page.
 // Richer behaviour in the mocks (a lesson opening its source entry, decision reasons) is deferred.
@@ -8,8 +8,7 @@ const JOURNEY_CSS = `
 /* Row pitch is fixed; truncate long titles within their own clickable row. */
 .lj-r .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lj-r a.lj::after{inset:0}
-.nav a,.nav .r{min-width:0}
-.nav .r{white-space:normal;overflow-wrap:anywhere}
+${ENTRY_NAV_CSS}
 `;
 
 const KINDS = {
