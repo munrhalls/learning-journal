@@ -59,6 +59,18 @@
   #cats li + li { margin-top: 6px; }
   .cat-row { display: flex; gap: 8px; align-items: center; }
   .cat-row input { flex: 1; min-width: 0; margin-top: 0; }
+  @media (max-width: 600px) {
+    .cat-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px 44px;
+      gap: 8px;
+      align-items: center;
+    }
+    .cat-row input { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
+    .cat-row button { min-width: 0; padding: 8px 4px; }
+    .cat-row button:nth-of-type(2), .cat-row button:nth-of-type(3) { min-width: 44px; padding: 8px 0; }
+    #cats li + li { margin-top: 14px; }
+  }
   #image-file { display: none; }
   .editor { display: grid; gap: 16px; }
   .editor > div { min-width: 0; }
