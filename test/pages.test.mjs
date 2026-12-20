@@ -109,7 +109,10 @@ test("Journey lists live posts newest first and updates links and details after 
   const source = (items) => ({ sections: [...sections, journey], posts: items });
   const files = build(source(base), templates);
   const list = files.get("journey.html");
+  assert.ok(list.includes('href="/p/newer-step"'));
   assert.ok(list.indexOf("/p/newer-step") < list.indexOf("/p/older-step"));
+  assert.equal(files.has("p/private-step.html"), false);
+  assert.equal(files.get("journal.html").includes("/p/newer-step"), false);
   assert.equal(list.includes("private-step"), false);
   assert.equal(list.includes("/p/journal-step"), false);
 
