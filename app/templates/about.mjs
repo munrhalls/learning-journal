@@ -18,6 +18,7 @@ export function renderAbout({ key, title, posts, notes }) {
     title,
     page: key === "ai" ? "about-ai" : "about-i",
     notes,
+    extraCss: "h2{overflow-wrap:anywhere}",
     preconnect: resources.images && MEDIA_ORIGIN,
     scripts: resources.video ? `${VIDEO_SCRIPT}\n` : "",
     fill: (dom, { file }) => {

@@ -170,3 +170,15 @@ test("moving a live post updates category, detail and consolidations while draft
   assert.ok(row.includes("Category Two · Mar 1"));
   assert.ok(row.includes("<b>2</b>"));
 });
+
+test("Long titles are truncated in rows (decisions, lessons, time, journal) and wrapped on I and AI pages", () => {
+  const keys = ["journal", "decisions", "lessons", "time", "i", "ai"];
+  const secs = keys.map((key, n) => ({ id: n + 1, name: key, kind: "page", ord: n + 1, key }));
+  const posts = secs.map((s) => ({ id: s.id, slug: `${s.key}-a`, title: "T".repeat(140), date: "2026-12-10", sectionId: s.id, status: "live", body: "Body." }));
+  const files = build({ sections: secs, posts }, templates);
+  for (const key of ["decisions", "lessons", "time"]) {
+    assert.ok(files.get(`${key}.html`).includes(".lj-r .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis"), key);
+  }
+  assert.ok(files.get("journal.html").includes(".e.lj-r a.lj{white-space:nowrap;overflow:hidden;text-overflow:ellipsis"));
+  for (const key of ["i", "ai"]) assert.ok(files.get(`${key}.html`).includes("h2{overflow-wrap:anywhere}"), key);
+});

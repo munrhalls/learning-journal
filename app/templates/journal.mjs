@@ -21,6 +21,9 @@ export const JOURNAL_CSS = [
   ".lj-mo>.pin{position:sticky;top:0;z-index:1;background:#fff}",
   "#m>.lj-mo{height:100%}",
   "#r .i[data-m]{cursor:pointer}",
+  "/* Row pitch is fixed; truncate long titles within their own clickable row. */",
+  ".e.lj-r a.lj{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}",
+  ".e.lj-r a.lj::after{inset:0}",
 ].join("\n");
 
 export const JOURNAL_SCRIPT = `<script>
