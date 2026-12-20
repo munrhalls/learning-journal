@@ -191,6 +191,7 @@
 
   var currentId = null;
   var sections = [];
+  var listedPosts = [];
   var savedSectionId = null;
   var orphanOption = null;
   var catControls = [];
@@ -390,6 +391,7 @@
   }
 
   function renderList(posts) {
+    listedPosts = posts;
     list.textContent = "";
     posts.forEach(function (post) {
       var li = document.createElement("li");
@@ -508,17 +510,17 @@
     });
   }
 
-  // Reloads sections (rebuilding the select and the category rows) and the posts list.
+  // Applies the refreshed section data to the picker and category rows.
+  function applySections(data) {
+    sections = Array.isArray(data) ? data : [];
+    var keep = sectionSelect.options.length ? sectionSelect.value : null;
+    buildSectionSelect();
+    pickSection(keep);
+    renderCategories();
+  }
+
   function loadSections() {
-    return api("/api/sections")
-      .then(function (data) {
-        sections = Array.isArray(data) ? data : [];
-        var keep = sectionSelect.options.length ? sectionSelect.value : null;
-        buildSectionSelect();
-        pickSection(keep);
-        renderCategories();
-      })
-      .catch(showError);
+    return api("/api/sections").then(applySections).catch(showError);
   }
 
   async function categoryMutation(path, method, payload, successMessage, onSuccess) {
@@ -526,11 +528,13 @@
     setBusy(true);
     setMessage("Saving category…");
     try {
-      await api(path, method, payload);
+      var result = await api(path, method, payload);
       if (onSuccess) onSuccess();
       setMessage(successMessage);
-      await loadSections();
-      await loadList();
+      if (Array.isArray(result)) applySections(result);
+      else await loadSections();
+      if (method === "DELETE") await loadList();
+      else if (payload && payload.id != null) renderList(listedPosts);
     } catch (err) {
       showError(err);
     } finally {
