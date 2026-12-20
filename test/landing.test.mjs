@@ -172,14 +172,28 @@ test("landingView: first 4 categories by order, newest 12 live journal posts, no
   assert.deepEqual(v.journal.slice(0, 2).map((p) => p.href), ["/p/p14", "/p/p13"]);
 });
 
-test("the real designs in public/ build for all 7 sizes and the fit script is patched", async () => {
+test("the real designs in public/ render four live labels and empty journal for all 7 sizes", async () => {
   const { renderLanding } = await import("../app/templates/landing.mjs");
-  const files = renderLanding({ view: { categories: [{ name: "Alpha", href: "/c/1" }], journal: [] } });
+  const categories = [
+    { name: "Alpha & Beta", href: "/c/a" },
+    { name: "Gamma", href: "/c/g" },
+    { name: "Delta", href: "/c/d" },
+    { name: "Epsilon", href: "/c/e" },
+  ];
+  const files = renderLanding({ view: { categories, journal: [] } });
   for (const { id } of SIZES) {
     const svg = files.get(`l/${id}.svg`);
     assert.ok(svg.startsWith("<svg"), id);
-    assert.equal(svg.includes("learning how to learn"), false, id);
-    assert.equal(svg.includes("Lorem ipsum dolor"), false, id);
+    assert.doesNotMatch(svg, /data-fallback=/, id);
+    for (const category of categories) {
+      const label = svgText(category.name);
+      assert.ok(svg.includes(`>${label}</text>`), id);
+      assert.ok(svg.includes(`href="${svgText(category.href)}" aria-label="${label}"`), id);
+    }
+    assert.equal((svg.match(/<use href="#fw"/g) ?? []).length, 4, id);
+    assert.equal((svg.match(/>AI<\/text>/g) ?? []).length, 1, id);
+    assert.doesNotMatch(svg, /Learning to learn|Returns on time investment|Systems &amp; Processes|Lorem ipsum dolor|learning how to learn/i, id);
+    assert.doesNotMatch(svg, /202[0-9]-[0-9]{2}-[0-9]{2}|journal title/i, id);
   }
   const js = files.get("l/mobile-portrait.js");
   assert.match(js, /var D = \[\];/);
