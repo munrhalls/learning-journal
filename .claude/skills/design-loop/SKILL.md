@@ -104,6 +104,7 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 | `desktop-portrait` | 6080x5340 | 720x1280 | `desk-` | `desk-index.html`, ... |
 | `desktop-landscape` | 10560x3120 | 1280x720 | `deskl-` | `deskl-index.html`, ... |
 | `large-desktop` | 8000x2440 | 1920x1080 (canvas shows each frame at half size, 960x540) | `deskxl-` | `deskxl-index.html`, ... |
+| `overview` | 6440x1400 | each size's own frame, real size (280x380 up to 1920x1080) | none | the landing page of every target, only: `/`, `land-index.html`, `tab-index.html`, `tabl-index.html`, `desk-index.html`, `deskl-index.html`, `deskxl-index.html`. Not a design target: no pages of its own, it only mirrors the other seven's landings |
 
 **Pages.** `public/` is served as is; no build. The floor of the site is `public/index.html`. A new screen is a new page in `public/` with the target's prefix, plus a frame at the end of its theme's column in that target's canvas file.
 
@@ -117,10 +118,10 @@ Once per machine, localhost only, outside every repo: `~/work/global/annotate/`.
 
 **Source of truth.** `mobile-portrait` is the source of truth for every design. A change approved there is carried to the other six sizes (landing art first, with `design/mobile-portrait/veins-generator/veins.mjs` and `orbs.mjs`, which read each page's own line and circle sizes), saved as the next still in each size's `01-landing`, and noted in each README.
 
-**Saved stills.** `design/<target>/`, byte for byte; do not redraw them. Self-check the mobile-portrait landing against `design/mobile-portrait/01-landing/09-landing-time-lens.png` (`01-landing.png` is the original, kept as history).
+**Saved stills.** `design/<target>/`, byte for byte; do not redraw them. Self-check the mobile-portrait landing against `design/mobile-portrait/01-landing/10-landing-beige-topics.png` (`01-landing.png` is the original, kept as history).
 
 **Desktop check.** The `desktop-portrait`, `desktop-landscape` and `large-desktop` targets. No other larger shot size.
 
-**Look.** Black field, white field, cream seam (`#f5e6c8`), amber (`#ffb000`) type and the I orb. No new palette.
+**Look.** Black field, white field, cream seam (`#f5e6c8`). The landing's type, topic markers and I orb are cream too; the inner screens keep amber (`#ffb000`) until carried over. No new palette.
 
 **Verify.** Run step 5 for `mobile-portrait`: the PNG is 8200 x 4920 (canvas 4100 x 2460, scale 2). Open `/mobile-portrait`, and `/` lists every target that has a canvas.
