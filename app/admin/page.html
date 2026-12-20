@@ -97,7 +97,7 @@
   <input id="date" name="date" type="date" required>
 
   <label for="section">Section</label>
-  <select id="section" name="section"></select>
+  <select id="section" name="section" required></select>
 
   <label for="status">Status</label>
   <select id="status" name="status">
@@ -180,6 +180,7 @@
 
   var currentId = null;
   var sections = [];
+  var savedSectionId = null;
   var orphanOption = null;
   var catControls = [];
   var pendingCategoryNames = new Map();
@@ -322,11 +323,16 @@
       orphanOption = null;
     }
     var wanted = sectionId == null ? journalId() : sectionId;
-    if (wanted == null) return;
+    if (wanted == null) wanted = "";
     var value = String(wanted);
-    if (!hasSectionOption(value)) {
-      orphanOption = createOption(value, "Orphan (section deleted)");
-      sectionSelect.insertBefore(orphanOption, sectionSelect.firstChild);
+    if (value !== "" && !hasSectionOption(value)) {
+      if (currentId != null && savedSectionId != null && String(savedSectionId) === value) {
+        orphanOption = createOption(value, "Orphan (section deleted)");
+        sectionSelect.insertBefore(orphanOption, sectionSelect.firstChild);
+      } else {
+        var choose = createOption("", "Choose a section");
+        sectionSelect.insertBefore(choose, sectionSelect.firstChild);
+      }
     }
     sectionSelect.value = value;
   }
@@ -359,6 +365,7 @@
 
   function fillForm(post) {
     currentId = post.id == null ? null : post.id;
+    savedSectionId = currentId == null ? null : post.sectionId;
     deleteBtn.hidden = currentId == null;
     idInput.value = currentId == null ? "" : String(currentId);
     titleInput.value = post.title || "";
@@ -499,7 +506,7 @@
         sections = Array.isArray(data) ? data : [];
         var keep = sectionSelect.value;
         buildSectionSelect();
-        pickSection(keep === "" ? null : Number(keep));
+        pickSection(keep === "" ? "" : Number(keep));
         renderCategories();
       })
       .catch(showError);
@@ -547,6 +554,7 @@
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (isBusy) return;
+    if (sectionSelect.value === "") { sectionSelect.reportValidity(); return; }
     var payload = {
       title: titleInput.value,
       date: dateInput.value,
