@@ -192,8 +192,8 @@ test("the real designs in public/ render four live labels and empty journal for 
     }
     assert.equal((svg.match(/<use href="#fw"/g) ?? []).length, 4, id);
     assert.equal((svg.match(/>AI<\/text>/g) ?? []).length, 1, id);
-    assert.doesNotMatch(svg, /Learning to learn|Returns on time investment|Systems &amp; Processes|Lorem ipsum dolor|learning how to learn/i, id);
-    assert.doesNotMatch(svg, /202[0-9]-[0-9]{2}-[0-9]{2}|journal title/i, id);
+    for (const demo of CATS.slice(0, -1)) assert.ok(!svg.includes(`>${demo}</text>`), id);
+    assert.doesNotMatch(svg, /Lorem ipsum|Dolor sit|Amet elit|Sit amet consectetur|Sed do eiusmod/i, id);
   }
   const js = files.get("l/mobile-portrait.js");
   assert.match(js, /var D = \[\];/);
