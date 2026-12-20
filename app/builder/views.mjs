@@ -72,9 +72,9 @@ export function journalMonths(rows, pinned = null) {
   return { months, openKey: pinned ?? months[0]?.key ?? null };
 }
 
-// Landing data: the first 8 consolidation categories in the owner's order and the newest live
+// Landing data: the first 4 consolidation categories in the owner's order and the newest live
 // journal posts (the landing shows 3; taller portrait screens show up to 12). Fewer is fine.
-export const LANDING_CATEGORIES = 8;
+export const LANDING_CATEGORIES = 4;
 export const LANDING_JOURNAL_POSTS = 12;
 
 export function landingView(snapshot, hrefs) {

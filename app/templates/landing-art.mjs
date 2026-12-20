@@ -23,20 +23,16 @@ export class LandingDesignError extends Error {
 // Repo root of the running code, so a Publish from the main checkout reads the designers' files.
 export const DEFAULT_DESIGN_DIR = fileURLToPath(new URL("../../public/", import.meta.url));
 
-export const CATEGORY_SLOTS = 8;
+export const CATEGORY_SLOTS = 4;
 export const JOURNAL_ROWS = 3;
 const CATEGORY_PLACEHOLDERS = [
-  "learning how to learn",
-  "general effectiveness",
-  "data structures",
-  "system design",
-  "UX design",
-  "testing",
-  "building",
+  "Learning to learn",
+  "Returns on time investment",
+  "Systems &amp; Processes",
   "AI",
 ];
-const DATE_PLACEHOLDERS = ["Dec 7, 2026", "Dec 3, 2026", "Nov 28, 2026"];
-const TITLE_PLACEHOLDERS = ["Latest journal title", "Second journal title", "Third journal title"];
+const DATE_PLACEHOLDERS = ["Lorem ipsum", "Dolor sit", "Amet elit"];
+const TITLE_PLACEHOLDERS = ["Lorem ipsum dolor", "Sit amet consectetur", "Sed do eiusmod"];
 
 // Advance widths (em) of Arial/Helvetica for ASCII 32..126: sizes hit areas and clips long titles
 // until the self-hosted font lands (then the measurement moves to that font).
@@ -201,7 +197,7 @@ function arrowShape(d, strokeWidth) {
 
 // ---------- build ----------
 
-// view = { categories: [{ name, href }] (at most 8), journal: [{ title, date, href }] (newest first) }
+// view = { categories: [{ name, href }] (at most 4), journal: [{ title, date, href }] (newest first) }
 // Returns { svg, script, fallbackFrom, size } where `size` is the SIZES entry whose mock was used.
 export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } = {}) {
   const src = readMock(size, designDir);
@@ -212,9 +208,9 @@ export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } 
   let inner = mock.inner;
 
   // 1. Locate every slot in the untouched mock, then replace from the end so indices stay valid.
-  const heading = findText(inner, "Evolving consolidations", file)[0];
+  const heading = findText(inner, "Consolidations", file)[0];
   const cats = [];
-  const aiMatches = findText(inner, "AI", file, 2); // first = category 8, second = the AI orb
+  const aiMatches = findText(inner, "AI", file, 2); // first = the last category row, second = the AI orb
   for (let i = 0; i < CATEGORY_SLOTS; i++) {
     cats.push(i === CATEGORY_SLOTS - 1 ? aiMatches[0] : findText(inner, CATEGORY_PLACEHOLDERS[i], file)[0]);
   }
@@ -264,7 +260,7 @@ export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } 
   // I / time lens / AI
   const orb = need(
     mock.inner,
-    /<circle cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="([\d.]+)" fill="#ffb000"\s*\/>\s*<circle cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="([\d.]+)" fill="#fff"\s*\/>/,
+    /<circle cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="([\d.]+)" fill="#(?:f5e6c8|ffb000)"\s*\/>\s*<circle cx="(-?[\d.]+)" cy="(-?[\d.]+)" r="([\d.]+)" fill="#fff"\s*\/>/,
     file,
     "I and AI circles",
   );

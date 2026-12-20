@@ -17,7 +17,7 @@ import { renderLandingShell } from "../app/templates/landing.mjs";
 import { landingView } from "../app/builder/views.mjs";
 import { sectionHref, postHref } from "../app/store/urls.mjs";
 
-const CATS = ["learning how to learn", "general effectiveness", "data structures", "system design", "UX design", "testing", "building", "AI"];
+const CATS = ["Learning to learn", "Returns on time investment", "Systems &amp; Processes", "AI"];
 
 // A small stand-in mock with every slot the builder reads (same shapes as public/<prefix>index.html).
 function mockHtml() {
@@ -32,13 +32,13 @@ function mockHtml() {
 <path d="M0,290 C20,200 100,100 200,0" fill="none" stroke="#f5e6c8" stroke-width="6" stroke-linecap="round"/>
 <g clip-path="url(#K)" fill="#fff"><path d="M180,90 C150,60 120,40 100,30" fill="none" stroke="#fff" stroke-width="16"/></g>
 <g clip-path="url(#W)" fill="#000"><path d="M20,200 C40,220 60,230 80,240" fill="none" stroke="#000" stroke-width="16"/></g>
-<g fill="#ffb000" font-size="14"><text x="12" y="28" font-size="16" font-weight="bold">Evolving consolidations</text>${cats}</g>
+<g fill="#ffb000" font-size="14"><text x="12" y="28" font-size="16" font-weight="bold">Consolidations</text>${cats}</g>
 ${chevrons}<use href="#up" x="150" y="270" color="#000"/>
 <circle cx="80" cy="150" r="20" fill="#ffb000"/>
 <circle cx="100" cy="150" r="20" fill="#fff"/>
 <g font-size="12" text-anchor="middle"><text x="70" y="154">I</text><text x="110" y="154">AI</text></g>
-<g fill="#666" font-size="10"><text x="100" y="200">Dec 7, 2026</text><text x="100" y="240">Dec 3, 2026</text><text x="100" y="280">Nov 28, 2026</text></g>
-<g fill="#000" font-size="13"><text x="100" y="214">Latest journal title</text><text x="100" y="254">Second journal title</text><text x="100" y="294">Third journal title</text><text x="102" y="270" font-size="16">Learning journal</text></g>
+<g fill="#666" font-size="10"><text x="100" y="200">Lorem ipsum</text><text x="100" y="240">Dolor sit</text><text x="100" y="280">Amet elit</text></g>
+<g fill="#000" font-size="13"><text x="100" y="214">Lorem ipsum dolor</text><text x="100" y="254">Sit amet consectetur</text><text x="100" y="294">Sed do eiusmod</text><text x="102" y="270" font-size="16">Learning journal</text></g>
 </svg></body></html>`;
 }
 
@@ -97,13 +97,13 @@ test("slots take real data, escaped; missing categories and rows leave no demo t
   const { svg } = renderLandingArt(SIZES[3], view, { designDir: dir });
   assert.match(svg, /<text x="36" y="54">Data &amp; &lt;b&gt;<\/text>/);
   assert.match(svg, /<text x="36" y="76">Systems<\/text>/);
-  for (const demo of CATS.slice(2, 7)) assert.equal(svg.includes(`>${demo}<`), false, demo);
+  for (const demo of CATS.slice(2, 3)) assert.equal(svg.includes(`>${demo}<`), false, demo);
   assert.equal((svg.match(/<use href="#fw"/g) ?? []).length, 2); // chevrons only for the two filled rows
   assert.equal(svg.includes("Say \"hi\""), false);
   assert.match(svg, /Say &quot;hi&quot; &lt;script&gt;/);
   assert.match(svg, />Dec 7, 2026</);
-  assert.equal(svg.includes("Nov 28, 2026"), false);
-  assert.equal(svg.includes("Third journal title"), false);
+  assert.equal(svg.includes("Amet elit"), false);
+  assert.equal(svg.includes("Sed do eiusmod"), false);
   assert.equal(svg.includes("<script"), false);
   // the orb text stays the design's own, and the Learning journal heading stays
   assert.match(svg, />AI<\/text>/);
@@ -119,10 +119,10 @@ test("links go to the right URLs; empty slots get none", () => {
 });
 
 test("a missing placeholder fails the build, naming the file and the placeholder", () => {
-  const dir = designDir((h) => h.replace("general effectiveness", "something else"), [SIZES[3]]);
+  const dir = designDir((h) => h.replace("Returns on time investment", "something else"), [SIZES[3]]);
   assert.throws(
     () => renderLandingArt(SIZES[3], view, { designDir: dir }),
-    (e) => e instanceof LandingDesignError && e.message.includes("land-index.html") && e.message.includes('"general effectiveness"'),
+    (e) => e instanceof LandingDesignError && e.message.includes("land-index.html") && e.message.includes('"Returns on time investment"'),
   );
 });
 
@@ -152,7 +152,7 @@ test("the shell lists every size with its media query and a plain-link fallback"
   assert.ok(html.length < 5000);
 });
 
-test("landingView: first 8 categories by order, newest 12 live journal posts, no drafts or orphans", () => {
+test("landingView: first 4 categories by order, newest 12 live journal posts, no drafts or orphans", () => {
   const sections = [
     { id: 1, name: "Learning journal", kind: "page", ord: 1, key: "journal" },
     ...Array.from({ length: 10 }, (_, i) => ({ id: 10 + i, name: `C${i}`, kind: "category", ord: 10 - i })),
@@ -165,21 +165,35 @@ test("landingView: first 8 categories by order, newest 12 live journal posts, no
     post(52, { sectionId: 10, date: "2026-12-29" }),
   ];
   const v = landingView({ sections, posts }, { section: sectionHref, post: postHref });
-  assert.equal(v.categories.length, 8);
+  assert.equal(v.categories.length, 4);
   assert.deepEqual(v.categories.slice(0, 2).map((c) => c.name), ["C9", "C8"]);
   assert.equal(v.categories[0].href, "/c/19");
   assert.equal(v.journal.length, 12);
   assert.deepEqual(v.journal.slice(0, 2).map((p) => p.href), ["/p/p14", "/p/p13"]);
 });
 
-test("the real designs in public/ build for all 7 sizes and the fit script is patched", async () => {
+test("the real designs in public/ render four live labels and empty journal for all 7 sizes", async () => {
   const { renderLanding } = await import("../app/templates/landing.mjs");
-  const files = renderLanding({ view: { categories: [{ name: "Alpha", href: "/c/1" }], journal: [] } });
+  const categories = [
+    { name: "Alpha & Beta", href: "/c/a" },
+    { name: "Gamma", href: "/c/g" },
+    { name: "Delta", href: "/c/d" },
+    { name: "Epsilon", href: "/c/e" },
+  ];
+  const files = renderLanding({ view: { categories, journal: [] } });
   for (const { id } of SIZES) {
     const svg = files.get(`l/${id}.svg`);
     assert.ok(svg.startsWith("<svg"), id);
-    assert.equal(svg.includes("learning how to learn"), false, id);
-    assert.equal(svg.includes("Latest journal title"), false, id);
+    assert.doesNotMatch(svg, /data-fallback=/, id);
+    for (const category of categories) {
+      const label = svgText(category.name);
+      assert.ok(svg.includes(`>${label}</text>`), id);
+      assert.ok(svg.includes(`href="${svgText(category.href)}" aria-label="${label}"`), id);
+    }
+    assert.equal((svg.match(/<use href="#fw"/g) ?? []).length, 4, id);
+    assert.equal((svg.match(/>AI<\/text>/g) ?? []).length, 1, id);
+    for (const demo of CATS.slice(0, -1)) assert.ok(!svg.includes(`>${demo}</text>`), id);
+    assert.doesNotMatch(svg, /Lorem ipsum|Dolor sit|Amet elit|Sit amet consectetur|Sed do eiusmod/i, id);
   }
   const js = files.get("l/mobile-portrait.js");
   assert.match(js, /var D = \[\];/);
