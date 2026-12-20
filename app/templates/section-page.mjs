@@ -80,6 +80,9 @@ export const hasPanes = (size) => PANE_PREFIXES.includes(size.prefix);
 
 // kind: { list, post, loremAs, strip }  (list/post: mock page name, or (size) => name)
 // input: see the comment at the top of each template; the shape is shared by every list-like page.
+export const ENTRY_NAV_CSS = `.nav a,.nav .r,.nav .r2{min-width:0}.nav .r,.nav .r2{white-space:normal;overflow-wrap:anywhere}`;
+export const CATEGORY_ROWS_CSS = `.lj-r .t,.lj-r .tt,.lj-r a.lj{min-width:0;overflow-wrap:anywhere}.lj-r a.lj::after{inset:0}`;
+
 export function renderSectionPage(kind, input) {
   const { mode, title, name, back, rows, selected, rail, notes } = input;
   const resources = {};
