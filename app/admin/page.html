@@ -59,6 +59,17 @@
   #cats li + li { margin-top: 6px; }
   .cat-row { display: flex; gap: 8px; align-items: center; }
   .cat-row input { flex: 1; min-width: 0; margin-top: 0; }
+  @media (max-width: 600px) {
+    .cat-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 44px 44px minmax(0, 1fr);
+      gap: 8px;
+      align-items: center;
+    }
+    .cat-row input { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
+    .cat-row button { padding: 8px 4px; }
+    #cats li + li { margin-top: 14px; }
+  }
   #image-file { display: none; }
   .editor { display: grid; gap: 16px; }
   .editor > div { min-width: 0; }
@@ -97,7 +108,7 @@
   <input id="date" name="date" type="date" required>
 
   <label for="section">Section</label>
-  <select id="section" name="section"></select>
+  <select id="section" name="section" required></select>
 
   <label for="status">Status</label>
   <select id="status" name="status">
@@ -180,8 +191,11 @@
 
   var currentId = null;
   var sections = [];
+  var listedPosts = [];
+  var savedSectionId = null;
   var orphanOption = null;
   var catControls = [];
+  var pendingCategoryNames = new Map();
   var isBusy = false;
 
   function today() {
@@ -206,6 +220,8 @@
     deleteBtn.disabled = busy;
     publishBtn.disabled = busy;
     catAddBtn.disabled = busy;
+    catName.readOnly = busy;
+    catList.querySelectorAll("input").forEach(function (input) { input.readOnly = busy; });
     catControls.forEach(function (control) {
       control.button.disabled = busy || control.edge;
     });
@@ -323,7 +339,9 @@
     if (wanted == null) return;
     var value = String(wanted);
     if (!hasSectionOption(value)) {
-      orphanOption = createOption(value, "Orphan (section deleted)");
+      var orphan = currentId != null && savedSectionId != null && String(savedSectionId) === value;
+      if (!orphan) value = "";
+      orphanOption = createOption(value, orphan ? "Orphan (section deleted)" : "Choose a section");
       sectionSelect.insertBefore(orphanOption, sectionSelect.firstChild);
     }
     sectionSelect.value = value;
@@ -357,6 +375,7 @@
 
   function fillForm(post) {
     currentId = post.id == null ? null : post.id;
+    savedSectionId = currentId == null ? null : post.sectionId;
     deleteBtn.hidden = currentId == null;
     idInput.value = currentId == null ? "" : String(currentId);
     titleInput.value = post.title || "";
@@ -372,6 +391,7 @@
   }
 
   function renderList(posts) {
+    listedPosts = posts;
     list.textContent = "";
     posts.forEach(function (post) {
       var li = document.createElement("li");
@@ -458,8 +478,13 @@
       var nameInput = document.createElement("input");
       nameInput.type = "text";
       nameInput.maxLength = 40;
-      nameInput.value = cat.name;
+      nameInput.value = pendingCategoryNames.has(cat.id) ? pendingCategoryNames.get(cat.id) : cat.name;
+      nameInput.readOnly = isBusy;
       nameInput.setAttribute("aria-label", "Category name");
+      nameInput.addEventListener("input", function () {
+        if (nameInput.value === cat.name) pendingCategoryNames.delete(cat.id);
+        else pendingCategoryNames.set(cat.id, nameInput.value);
+      });
 
       var saveCat = rowButton("Save", false, function () {
         saveCategory(cat, nameInput.value);
@@ -485,61 +510,64 @@
     });
   }
 
-  // Reloads sections (rebuilding the select and the category rows) and the posts list.
-  function loadSections() {
-    return api("/api/sections")
-      .then(function (data) {
-        sections = Array.isArray(data) ? data : [];
-        var keep = sectionSelect.value;
-        buildSectionSelect();
-        pickSection(keep === "" ? null : Number(keep));
-        renderCategories();
-      })
-      .catch(showError);
+  // Applies the refreshed section data to the picker and category rows.
+  function applySections(data) {
+    sections = Array.isArray(data) ? data : [];
+    var keep = sectionSelect.options.length ? sectionSelect.value : null;
+    buildSectionSelect();
+    pickSection(keep);
+    renderCategories();
   }
 
-  function categoryDone(text) {
-    setMessage(text);
-    return loadSections().then(loadList);
+  function loadSections() {
+    return api("/api/sections").then(applySections).catch(showError);
+  }
+
+  async function categoryMutation(path, method, payload, successMessage, onSuccess) {
+    if (isBusy) return;
+    setBusy(true);
+    setMessage("Saving category…");
+    try {
+      var result = await api(path, method, payload);
+      if (onSuccess) onSuccess();
+      setMessage(successMessage);
+      if (Array.isArray(result)) applySections(result);
+      else await loadSections();
+      if (method === "DELETE") await loadList();
+      else if (payload && payload.id != null) renderList(listedPosts);
+    } catch (err) {
+      showError(err);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function saveCategory(cat, name) {
-    api("/api/sections", "POST", { id: cat.id, name: name.trim() })
-      .then(function () {
-        return categoryDone("Category saved");
-      })
-      .catch(showError);
+    categoryMutation("/api/sections", "POST", { id: cat.id, name: name.trim() }, "Category saved", function () {
+      pendingCategoryNames.delete(cat.id);
+    });
   }
 
   function moveCategory(index, step) {
-    var ids = sections.filter(isCategory).map(function (cat) {
-      return cat.id;
-    });
+    var ids = sections.filter(isCategory).map(function (cat) { return cat.id; });
     var other = index + step;
     var moved = ids[index];
     ids[index] = ids[other];
     ids[other] = moved;
-    api("/api/sections/order", "POST", { ids: ids })
-      .then(function () {
-        return categoryDone("Category reordered");
-      })
-      .catch(showError);
+    categoryMutation("/api/sections/order", "POST", { ids: ids }, "Category reordered");
   }
 
   function deleteCategory(cat) {
-    if (!window.confirm("Delete category \"" + cat.name + "\"? Its posts become orphans (hidden from the site).")) {
-      return;
-    }
-    api("/api/sections/" + encodeURIComponent(String(cat.id)), "DELETE")
-      .then(function () {
-        return categoryDone("Category deleted");
-      })
-      .catch(showError);
+    if (!window.confirm("Delete category \"" + cat.name + "\"? Its posts become orphans (hidden from the site).")) return;
+    categoryMutation("/api/sections/" + encodeURIComponent(String(cat.id)), "DELETE", undefined, "Category deleted", function () {
+      pendingCategoryNames.delete(cat.id);
+    });
   }
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
     if (isBusy) return;
+    if (sectionSelect.value === "") { sectionSelect.reportValidity(); return; }
     var payload = {
       title: titleInput.value,
       date: dateInput.value,
@@ -601,12 +629,9 @@
 
   catForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    api("/api/sections", "POST", { name: catName.value.trim() })
-      .then(function () {
-        catName.value = "";
-        return categoryDone("Category added");
-      })
-      .catch(showError);
+    categoryMutation("/api/sections", "POST", { name: catName.value.trim() }, "Category added", function () {
+      catName.value = "";
+    });
   });
 
   resetForm();
