@@ -131,3 +131,42 @@ test("Journey lists live posts newest first and updates links and details after 
   assert.equal(deleted.has("p/newer-step.html"), false);
   assert.equal(deleted.get("journey.html").includes("/p/newer-step"), false);
 });
+
+test("moving a live post updates category, detail and consolidations while drafts stay hidden", () => {
+  const sectionsForTest = [
+    { id: 21, name: "Category One", kind: "category", ord: 1 },
+    { id: 22, name: "Category Two", kind: "category", ord: 2 },
+  ];
+  const entries = [
+    { id: 21, slug: "first-entry", title: "First", date: "2026-02-01", sectionId: 21, status: "live", body: "First body." },
+    { id: 22, slug: "moving-entry", title: "Moving", date: "2026-03-01", sectionId: 21, status: "live", body: "Original body." },
+    { id: 23, slug: "second-entry", title: "Second", date: "2026-01-01", sectionId: 22, status: "live", body: "Second body." },
+    { id: 24, slug: "draft-entry", title: "Draft", date: "2026-04-01", sectionId: 22, status: "draft", body: "Private." },
+  ];
+  const output = (posts) => build({ sections: sectionsForTest, posts }, templates);
+  const initial = output(entries);
+  assert.equal(initial.has("p/draft-entry.html"), false);
+  assert.equal(initial.get("c/22.html").includes("draft-entry"), false);
+  assert.equal(initial.get("consolidations.html").includes("draft-entry"), false);
+  const combined = initial.get("consolidations.html");
+  assert.ok(combined.includes("/p/moving-entry"));
+  assert.ok(combined.indexOf("/p/moving-entry") < combined.indexOf("/p/first-entry"));
+  assert.ok(initial.get("c/21.html").includes('href="/p/moving-entry"'));
+  assert.equal(initial.get("c/22.html").includes('href="/p/moving-entry"'), false);
+
+  const moved = entries.map((post) => post.slug === "moving-entry"
+    ? { ...post, sectionId: 22, title: "Edited move", body: "A **strong** revision." }
+    : post);
+  const updated = output(moved);
+  assert.equal(updated.get("c/21.html").includes('href="/p/moving-entry"'), false);
+  assert.ok(updated.get("c/22.html").includes('href="/p/moving-entry"'));
+  const detail = updated.get("p/moving-entry.html");
+  assert.ok(detail.includes('href="/c/22"'));
+  assert.match(detail, /<strong>strong<\/strong>/);
+  const merged = updated.get("consolidations.html");
+  const at = merged.indexOf('href="/p/moving-entry"');
+  assert.ok(at >= 0);
+  const row = merged.slice(merged.lastIndexOf('class="m"', at), at);
+  assert.ok(row.includes("Category Two · Mar 1"));
+  assert.ok(row.includes("<b>2</b>"));
+});
