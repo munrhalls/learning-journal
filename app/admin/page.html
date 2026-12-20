@@ -182,6 +182,7 @@
   var sections = [];
   var orphanOption = null;
   var catControls = [];
+  var pendingCategoryNames = new Map();
   var isBusy = false;
 
   function today() {
@@ -206,6 +207,7 @@
     deleteBtn.disabled = busy;
     publishBtn.disabled = busy;
     catAddBtn.disabled = busy;
+    catName.readOnly = busy;
     catControls.forEach(function (control) {
       control.button.disabled = busy || control.edge;
     });
@@ -458,8 +460,13 @@
       var nameInput = document.createElement("input");
       nameInput.type = "text";
       nameInput.maxLength = 40;
-      nameInput.value = cat.name;
+      nameInput.value = pendingCategoryNames.has(cat.id) ? pendingCategoryNames.get(cat.id) : cat.name;
+      nameInput.readOnly = isBusy;
       nameInput.setAttribute("aria-label", "Category name");
+      nameInput.addEventListener("input", function () {
+        if (nameInput.value === cat.name) pendingCategoryNames.delete(cat.id);
+        else pendingCategoryNames.set(cat.id, nameInput.value);
+      });
 
       var saveCat = rowButton("Save", false, function () {
         saveCategory(cat, nameInput.value);
@@ -498,43 +505,43 @@
       .catch(showError);
   }
 
-  function categoryDone(text) {
-    setMessage(text);
-    return loadSections().then(loadList);
+  async function categoryMutation(path, method, payload, successMessage, onSuccess) {
+    if (isBusy) return;
+    setBusy(true);
+    setMessage("Saving category…");
+    try {
+      await api(path, method, payload);
+      if (onSuccess) onSuccess();
+      setMessage(successMessage);
+      await loadSections();
+      await loadList();
+    } catch (err) {
+      showError(err);
+    } finally {
+      setBusy(false);
+    }
   }
 
   function saveCategory(cat, name) {
-    api("/api/sections", "POST", { id: cat.id, name: name.trim() })
-      .then(function () {
-        return categoryDone("Category saved");
-      })
-      .catch(showError);
+    categoryMutation("/api/sections", "POST", { id: cat.id, name: name.trim() }, "Category saved", function () {
+      pendingCategoryNames.delete(cat.id);
+    });
   }
 
   function moveCategory(index, step) {
-    var ids = sections.filter(isCategory).map(function (cat) {
-      return cat.id;
-    });
+    var ids = sections.filter(isCategory).map(function (cat) { return cat.id; });
     var other = index + step;
     var moved = ids[index];
     ids[index] = ids[other];
     ids[other] = moved;
-    api("/api/sections/order", "POST", { ids: ids })
-      .then(function () {
-        return categoryDone("Category reordered");
-      })
-      .catch(showError);
+    categoryMutation("/api/sections/order", "POST", { ids: ids }, "Category reordered");
   }
 
   function deleteCategory(cat) {
-    if (!window.confirm("Delete category \"" + cat.name + "\"? Its posts become orphans (hidden from the site).")) {
-      return;
-    }
-    api("/api/sections/" + encodeURIComponent(String(cat.id)), "DELETE")
-      .then(function () {
-        return categoryDone("Category deleted");
-      })
-      .catch(showError);
+    if (!window.confirm("Delete category \"" + cat.name + "\"? Its posts become orphans (hidden from the site).")) return;
+    categoryMutation("/api/sections/" + encodeURIComponent(String(cat.id)), "DELETE", undefined, "Category deleted", function () {
+      pendingCategoryNames.delete(cat.id);
+    });
   }
 
   form.addEventListener("submit", function (event) {
@@ -601,12 +608,9 @@
 
   catForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    api("/api/sections", "POST", { name: catName.value.trim() })
-      .then(function () {
-        catName.value = "";
-        return categoryDone("Category added");
-      })
-      .catch(showError);
+    categoryMutation("/api/sections", "POST", { name: catName.value.trim() }, "Category added", function () {
+      catName.value = "";
+    });
   });
 
   resetForm();
