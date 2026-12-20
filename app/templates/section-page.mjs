@@ -98,6 +98,7 @@ export function renderSectionPage(kind, input) {
     notes,
     preconnect: resources.images && MEDIA_ORIGIN,
     scripts: resources.video ? `${VIDEO_SCRIPT}\n` : "",
+    extraCss: kind.extraCss,
     fill: (dom, { file, size }) =>
       fillSection(
         dom,
