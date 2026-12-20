@@ -62,13 +62,12 @@
   @media (max-width: 600px) {
     .cat-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px 44px;
+      grid-template-columns: minmax(0, 1fr) 44px 44px minmax(0, 1fr);
       gap: 8px;
       align-items: center;
     }
     .cat-row input { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
-    .cat-row button { min-width: 0; padding: 8px 4px; }
-    .cat-row button:nth-of-type(2), .cat-row button:nth-of-type(3) { min-width: 44px; padding: 8px 0; }
+    .cat-row button { padding: 8px 4px; }
     #cats li + li { margin-top: 14px; }
   }
   #image-file { display: none; }
@@ -221,6 +220,7 @@
     publishBtn.disabled = busy;
     catAddBtn.disabled = busy;
     catName.readOnly = busy;
+    catList.querySelectorAll("input").forEach(function (input) { input.readOnly = busy; });
     catControls.forEach(function (control) {
       control.button.disabled = busy || control.edge;
     });
@@ -335,16 +335,13 @@
       orphanOption = null;
     }
     var wanted = sectionId == null ? journalId() : sectionId;
-    if (wanted == null) wanted = "";
+    if (wanted == null) return;
     var value = String(wanted);
-    if (value !== "" && !hasSectionOption(value)) {
-      if (currentId != null && savedSectionId != null && String(savedSectionId) === value) {
-        orphanOption = createOption(value, "Orphan (section deleted)");
-        sectionSelect.insertBefore(orphanOption, sectionSelect.firstChild);
-      } else {
-        var choose = createOption("", "Choose a section");
-        sectionSelect.insertBefore(choose, sectionSelect.firstChild);
-      }
+    if (!hasSectionOption(value)) {
+      var orphan = currentId != null && savedSectionId != null && String(savedSectionId) === value;
+      if (!orphan) value = "";
+      orphanOption = createOption(value, orphan ? "Orphan (section deleted)" : "Choose a section");
+      sectionSelect.insertBefore(orphanOption, sectionSelect.firstChild);
     }
     sectionSelect.value = value;
   }
@@ -516,9 +513,9 @@
     return api("/api/sections")
       .then(function (data) {
         sections = Array.isArray(data) ? data : [];
-        var keep = sectionSelect.value;
+        var keep = sectionSelect.options.length ? sectionSelect.value : null;
         buildSectionSelect();
-        pickSection(keep === "" ? "" : Number(keep));
+        pickSection(keep);
         renderCategories();
       })
       .catch(showError);
