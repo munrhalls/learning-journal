@@ -197,7 +197,7 @@ function arrowShape(d, strokeWidth) {
 
 // ---------- build ----------
 
-// view = { categories: [{ name, href }] (at most 8), journal: [{ title, date, href }] (newest first) }
+// view = { categories: [{ name, href }] (at most 4), journal: [{ title, date, href }] (newest first) }
 // Returns { svg, script, fallbackFrom, size } where `size` is the SIZES entry whose mock was used.
 export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } = {}) {
   const src = readMock(size, designDir);
