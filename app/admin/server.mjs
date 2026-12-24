@@ -35,7 +35,7 @@ class BodyTooLarge extends Error {}
 export function createAdminServer({ store, publish, secret, pageHtml, nameProblem = categoryNameProblem }) {
   pageHtml = pageHtml.replace("<!--preview-assets-->", `<style>${BODY_CSS}</style>${VIDEO_SCRIPT}`);
   // Save/Publish lock: while a Publish runs, Save and a second Publish get 409.
-  const lock = { publishing: false };
+  const lock = { publishing: false, unpublished: false };
   return http.createServer(async (req, res) => {
     try {
       await handle(req, res, { store, publish, secret, pageHtml, lock, nameProblem });
@@ -75,8 +75,16 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock, namePr
       ...PAGE_HEADERS,
       "content-security-policy": PAGE_HEADERS["content-security-policy"].replace("NONCE", nonce),
     });
+    if (lock.unpublished) pageHtml = pageHtml.replace('id="unpublished" hidden', 'id="unpublished"');
     res.end(pageHtml.replaceAll("<script>", `<script nonce="${nonce}">`));
     return;
+  }
+
+  // Remember successful content changes across reloads for this admin launch.
+  if (req.method !== "GET" && /^\/api\/(posts|sections)(?:\/|$)/.test(path)) {
+    res.once("finish", () => {
+      if (res.statusCode === 200) lock.unpublished = true;
+    });
   }
 
   if (path === "/api/preview") {
@@ -163,6 +171,7 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock, namePr
     lock.publishing = true;
     try {
       const result = await publish();
+      lock.unpublished = false;
       return sendJson(res, 200, { ok: true, ...result });
     } catch (err) {
       return sendJson(res, 500, { error: err.message });

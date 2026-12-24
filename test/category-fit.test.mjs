@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SIZES } from "../app/templates/sizes.mjs";
-import { categoryNameLimit, categoryNameProblem, textWidth } from "../app/templates/landing-art.mjs";
+import { renderLandingArt, categoryNameLimit, categoryNameProblem, textWidth } from "../app/templates/landing-art.mjs";
 
 const DESIGNED = ["Learning to learn", "Returns on time investment", "Systems & Processes", "AI"];
 
@@ -35,4 +35,14 @@ test("the boundary is the measured text width, not the character count", () => {
   while (textWidth(name + "i", 1) <= em) name += "i";
   assert.equal(categoryNameProblem(name), null);
   assert.notEqual(categoryNameProblem(name + "WW"), null);
+});
+
+test("moving a long name down keeps the full label inside the mobile curve", () => {
+  const name = "Returns on time investment";
+  const categories = ["One", name, "Three", name].map((name, i) => ({ name, href: "/c/" + i }));
+  const { svg } = renderLandingArt(SIZES[0], { categories, journal: [] });
+  assert.match(svg, /y="76">Returns on time investment<\/text>/);
+  const lower = /x="36" y="120" textLength="([\d.]+)" lengthAdjust="spacingAndGlyphs">Returns on time investment<\/text>/.exec(svg);
+  assert.ok(lower);
+  assert.ok(Number(lower[1]) > 120 && 36 + Number(lower[1]) < 175);
 });

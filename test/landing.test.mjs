@@ -1,7 +1,6 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { SIZES } from "../app/templates/sizes.mjs";
 import {
@@ -42,8 +41,14 @@ ${chevrons}<use href="#up" x="150" y="270" color="#000"/>
 </svg></body></html>`;
 }
 
+const scratchDirs = [];
+after(() => {
+  for (const dir of scratchDirs) fs.rmSync(dir, { recursive: true, force: true });
+});
+
 function designDir(transform = (html) => html, only = SIZES) {
   const dir = fs.mkdtempSync(path.join("/dev/shm", "lj-landing-test-"));
+  scratchDirs.push(dir);
   for (const size of only) fs.writeFileSync(path.join(dir, mockFile(size)), transform(mockHtml()));
   return dir;
 }
