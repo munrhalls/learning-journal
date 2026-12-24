@@ -364,3 +364,22 @@ test("wrong methods on known paths are 405 and never reach the store", async () 
   assert.deepEqual(JSON.parse(orphans.text), { error: "method not allowed" });
   assert.deepEqual(storeCalls, []);
 });
+
+test("POST /api/sections refuses a name too long for the landing before the store", async () => {
+  const body = JSON.stringify({ name: "W".repeat(40) });
+  const res = await call({ method: "POST", path: "/api/sections", headers: jsonHeaders(), body });
+  assert.equal(res.status, 400);
+  assert.match(JSON.parse(res.text).error, /^Name is too long for the landing \(max about \d+ characters/);
+  assert.deepEqual(storeCalls, []);
+  const rename = JSON.stringify({ id: 3, name: "W".repeat(40) });
+  assert.equal((await call({ method: "POST", path: "/api/sections", headers: jsonHeaders(), body: rename })).status, 400);
+  assert.deepEqual(storeCalls, []);
+});
+
+test("POST /api/sections accepts the designed names", async () => {
+  for (const name of ["Learning to learn", "Returns on time investment", "Systems & Processes"]) {
+    const body = JSON.stringify({ name });
+    const res = await call({ method: "POST", path: "/api/sections", headers: jsonHeaders(), body });
+    assert.equal(res.status, 200, name);
+  }
+});

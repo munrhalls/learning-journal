@@ -53,6 +53,10 @@
   #list button span, #orphans button span { display: block; }
   .row-meta { font-size: 0.9rem; opacity: 0.8; }
   .muted { opacity: 0.7; }
+  .help { font-size: 0.9rem; margin: 6px 0 0; }
+  .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; margin-bottom: 8px; }
+  .filters > * { margin-top: 0; }
+  #unpublished { margin: 8px 0 0; color: #8a4b00; }
   .cat-add { display: flex; gap: 8px; }
   .cat-add input { flex: 1; min-width: 0; margin-top: 0; }
   #cats { list-style: none; padding: 0; margin: 0; }
@@ -112,8 +116,8 @@
 
   <label for="status">Status</label>
   <select id="status" name="status">
-    <option value="draft">draft</option>
-    <option value="live">live</option>
+    <option value="draft">Draft (hidden)</option>
+    <option value="live">Live (shown after Publish)</option>
   </select>
 
   <div class="editor">
@@ -121,9 +125,10 @@
       <div class="editor-bar">
         <label for="body">Body (Markdown)</label>
         <button type="button" id="add-image">Add image</button>
-        <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp">
+        <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
       </div>
       <textarea id="body" name="body" rows="12" placeholder="Use ## for a heading. Paste a YouTube URL on its own line."></textarea>
+      <p class="help muted">Image or diagram: Add image, paste or drop (PNG, JPEG, WebP, SVG). Video: a YouTube link on its own line. ## for a heading.</p>
     </div>
     <div>
       <div class="editor-bar"><h2 id="preview-label">Live preview</h2></div>
@@ -141,10 +146,12 @@
 <div class="actions">
   <button type="button" id="publish">Publish</button>
 </div>
+<p id="unpublished" hidden><strong>Unpublished changes: press Publish to update the site.</strong></p>
 
 <p id="status-line" aria-live="polite"></p>
 
 <h2>Categories</h2>
+<p class="help muted">The first 4 appear on the landing; all appear on Consolidations.</p>
 <form id="cat-new" autocomplete="off">
   <label for="cat-name">New category</label>
   <div class="cat-add">
@@ -159,7 +166,12 @@
 <p id="orphans-empty" class="muted"></p>
 
 <h2>Posts</h2>
+<div class="filters">
+  <select id="filter-section" aria-label="Filter by section"></select>
+  <input id="filter-title" type="search" placeholder="Search titles" aria-label="Search titles">
+</div>
 <ul id="list"></ul>
+<p id="list-empty" class="muted"></p>
 
 <script>
 "use strict";
@@ -188,7 +200,14 @@
   var deleteBtn = document.getElementById("delete-post");
   var orphanList = document.getElementById("orphans");
   var orphanEmpty = document.getElementById("orphans-empty");
+  var filterSection = document.getElementById("filter-section");
+  var filterTitle = document.getElementById("filter-title");
+  var listEmpty = document.getElementById("list-empty");
+  var unpublishedLine = document.getElementById("unpublished");
 
+  var IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
+  var cleanState = "";
+  var unpublished = false;
   var currentId = null;
   var sections = [];
   var listedPosts = [];
@@ -278,12 +297,77 @@
     }, 140);
   }
 
+  // Unsaved-changes guard: the form values as last loaded or saved, against the current ones.
+  function formState() {
+    return JSON.stringify([titleInput.value, dateInput.value, sectionSelect.value, statusSelect.value, bodyInput.value]);
+  }
+
+  function markClean() {
+    cleanState = formState();
+  }
+
+  function isDirty() {
+    return formState() !== cleanState;
+  }
+
+  function confirmDiscard() {
+    return !isDirty() || window.confirm("Discard unsaved changes?");
+  }
+
+  function setUnpublished(value) {
+    unpublished = value;
+    unpublishedLine.hidden = !value;
+  }
+
+  window.addEventListener("beforeunload", function (event) {
+    if (isDirty() || unpublished) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      if (!isBusy) form.requestSubmit();
+    }
+  });
+
   bodyInput.addEventListener("input", refreshPreview);
   addImageBtn.addEventListener("click", function () { imageFile.click(); });
-  imageFile.addEventListener("change", async function () {
+  imageFile.addEventListener("change", function () {
     var file = imageFile.files[0];
     imageFile.value = "";
+    uploadImageFile(file);
+  });
+
+  // Paste or drop of an image file uploads it like "Add image"; plain text is left alone.
+  function firstImage(files) {
+    for (var i = 0; files && i < files.length; i++) {
+      if (files[i].type.indexOf("image/") === 0) return files[i];
+    }
+    return null;
+  }
+
+  bodyInput.addEventListener("paste", function (event) {
+    var file = firstImage(event.clipboardData && event.clipboardData.files);
+    if (!file) return;
+    event.preventDefault();
+    uploadImageFile(file);
+  });
+  bodyInput.addEventListener("dragover", function (event) {
+    if (event.dataTransfer && Array.prototype.indexOf.call(event.dataTransfer.types, "Files") >= 0) event.preventDefault();
+  });
+  bodyInput.addEventListener("drop", function (event) {
+    var file = firstImage(event.dataTransfer && event.dataTransfer.files);
+    if (!file) return;
+    event.preventDefault();
+    uploadImageFile(file);
+  });
+
+  async function uploadImageFile(file) {
     if (!file || isBusy) return;
+    if (IMAGE_TYPES.indexOf(file.type) < 0) return setMessage("Choose a PNG, JPEG, WebP or SVG image.");
     if (file.size > 20 * 1024 * 1024) return setMessage("Choose an image up to 20 MB.");
     var start = bodyInput.selectionStart;
     var end = bodyInput.selectionEnd;
@@ -301,7 +385,7 @@
       setBusy(false);
       bodyInput.focus();
     }
-  });
+  }
 
   function isCategory(section) {
     return section.kind === "category";
@@ -383,6 +467,7 @@
     pickSection(post.sectionId);
     statusSelect.value = post.status === "live" ? "live" : "draft";
     bodyInput.value = post.body || "";
+    markClean();
     refreshPreview();
   }
 
@@ -390,15 +475,45 @@
     fillForm({ id: null, title: "", date: today(), status: "draft", body: "" });
   }
 
+  function openPost(post) {
+    if (confirmDiscard()) fillForm(post);
+  }
+
+  function matchesFilter(post) {
+    var wanted = filterSection.value;
+    var orphan = !sections.some(function (section) { return section.id === post.sectionId; });
+    if (wanted === "orphans" && !orphan) return false;
+    if (wanted !== "all" && wanted !== "orphans" && String(post.sectionId) !== wanted) return false;
+    return post.title.toLowerCase().indexOf(filterTitle.value.trim().toLowerCase()) >= 0;
+  }
+
+  // The section filter: All, each section by name, then Orphans. Keeps the current choice when it still exists.
+  function buildFilter() {
+    var keep = filterSection.value || "all";
+    filterSection.textContent = "";
+    filterSection.appendChild(createOption("all", "All sections"));
+    sections.forEach(function (section) {
+      filterSection.appendChild(createOption(String(section.id), section.name));
+    });
+    filterSection.appendChild(createOption("orphans", "Orphans"));
+    filterSection.value = keep;
+    if (filterSection.value !== keep) filterSection.value = "all";
+  }
+
+  filterSection.addEventListener("change", function () { renderList(listedPosts); });
+  filterTitle.addEventListener("input", function () { renderList(listedPosts); });
+
   function renderList(posts) {
     listedPosts = posts;
     list.textContent = "";
-    posts.forEach(function (post) {
+    var shown = posts.filter(matchesFilter);
+    listEmpty.textContent = posts.length > 0 && shown.length === 0 ? "No posts match." : "";
+    shown.forEach(function (post) {
       var li = document.createElement("li");
       var button = document.createElement("button");
       button.type = "button";
       button.addEventListener("click", function () {
-        fillForm(post);
+        openPost(post);
       });
 
       var title = document.createElement("span");
@@ -424,7 +539,7 @@
       var button = document.createElement("button");
       button.type = "button";
       button.addEventListener("click", function () {
-        fillForm(post);
+        openPost(post);
       });
 
       var title = document.createElement("span");
@@ -514,8 +629,11 @@
   function applySections(data) {
     sections = Array.isArray(data) ? data : [];
     var keep = sectionSelect.options.length ? sectionSelect.value : null;
+    var wasDirty = isDirty();
     buildSectionSelect();
     pickSection(keep);
+    if (!wasDirty) markClean();
+    buildFilter();
     renderCategories();
   }
 
@@ -529,6 +647,7 @@
     setMessage("Saving category…");
     try {
       var result = await api(path, method, payload);
+      setUnpublished(true);
       if (onSuccess) onSuccess();
       setMessage(successMessage);
       if (Array.isArray(result)) applySections(result);
@@ -558,7 +677,9 @@
   }
 
   function deleteCategory(cat) {
-    if (!window.confirm("Delete category \"" + cat.name + "\"? Its posts become orphans (hidden from the site).")) return;
+    var count = listedPosts.filter(function (post) { return post.sectionId === cat.id; }).length;
+    var effect = count === 1 ? "1 post will become an orphan" : count + " posts will become orphans";
+    if (!window.confirm("Delete category \"" + cat.name + "\"? " + effect + " (hidden from the site).")) return;
     categoryMutation("/api/sections/" + encodeURIComponent(String(cat.id)), "DELETE", undefined, "Category deleted", function () {
       pendingCategoryNames.delete(cat.id);
     });
@@ -583,6 +704,7 @@
     setMessage("Saving…");
     api("/api/posts", "POST", payload)
       .then(function (post) {
+        setUnpublished(true);
         fillForm(post);
         setMessage("Saved #" + post.id + " (" + post.status + ") → /p/" + post.slug);
         return loadList();
@@ -594,7 +716,7 @@
   });
 
   newBtn.addEventListener("click", function () {
-    resetForm();
+    if (confirmDiscard()) resetForm();
   });
 
   deleteBtn.addEventListener("click", function () {
@@ -604,6 +726,7 @@
     setMessage("Deleting…");
     api("/api/posts/" + encodeURIComponent(String(currentId)), "DELETE")
       .then(function () {
+        setUnpublished(true);
         resetForm();
         setMessage("Deleted");
         return loadList();
@@ -615,10 +738,12 @@
   });
 
   publishBtn.addEventListener("click", function () {
+    if (isDirty() && !window.confirm("This post has unsaved changes. They will NOT be published. Publish anyway?")) return;
     setBusy(true);
     setMessage("Publishing…");
     api("/api/publish", "POST", {})
       .then(function (result) {
+        setUnpublished(false);
         setMessage("Published (" + result.files + " files)");
       })
       .catch(showError)

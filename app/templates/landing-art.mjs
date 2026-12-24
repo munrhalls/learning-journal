@@ -173,6 +173,16 @@ function findText(inner, placeholder, file, expected = 1) {
   return hits;
 }
 
+// The category name rows of a mock, top to bottom.
+function findCategorySlots(inner, file) {
+  const aiMatches = findText(inner, "AI", file, 2); // first = the last category row, second = the AI orb
+  const cats = [];
+  for (let i = 0; i < CATEGORY_SLOTS; i++) {
+    cats.push(i === CATEGORY_SLOTS - 1 ? aiMatches[0] : findText(inner, CATEGORY_PLACEHOLDERS[i], file)[0]);
+  }
+  return cats;
+}
+
 function need(inner, re, file, what) {
   const m = re.exec(inner);
   if (!m) throw new LandingDesignError(file, `${what} not found`);
@@ -195,6 +205,37 @@ function arrowShape(d, strokeWidth) {
   return `<path d="${d}" fill="none" stroke-width="${width}" stroke-linecap="round"/>`;
 }
 
+// ---------- category name fit ----------
+
+// A category name must fit its row at every size: from the row's x to the frame edge minus the
+// same 8 unit margin the journal titles use. The limit is the narrowest of the 7 sizes, in em, read
+// from the mocks once per design dir.
+const limitCache = new Map();
+
+export function categoryNameLimit({ designDir = DEFAULT_DESIGN_DIR } = {}) {
+  if (!limitCache.has(designDir)) {
+    const sizes = SIZES.map((size) => {
+      const { file, html } = readMock(size, designDir);
+      const mock = splitMock(html, file);
+      const slots = findCategorySlots(mock.inner, file);
+      const fontSize = Math.min(...slots.map((slot) => slot.fs));
+      const room = Math.min(...slots.map((slot) => mock.w - slot.x - 8));
+      return { id: size.id, fontSize, room };
+    });
+    const em = Math.min(...sizes.map((s) => s.room / s.fontSize));
+    const chars = Math.floor(em / textWidth("n", 1));
+    limitCache.set(designDir, { sizes, em, chars });
+  }
+  return limitCache.get(designDir);
+}
+
+// null when the name fits every size, else a message for the owner.
+export function categoryNameProblem(name, options) {
+  const limit = categoryNameLimit(options);
+  if (textWidth(String(name), 1) <= limit.em) return null;
+  return `Name is too long for the landing (max about ${limit.chars} characters of this width).`;
+}
+
 // ---------- build ----------
 
 // view = { categories: [{ name, href }] (at most 4), journal: [{ title, date, href }] (newest first) }
@@ -209,11 +250,7 @@ export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } 
 
   // 1. Locate every slot in the untouched mock, then replace from the end so indices stay valid.
   const heading = findText(inner, "Consolidations", file)[0];
-  const cats = [];
-  const aiMatches = findText(inner, "AI", file, 2); // first = the last category row, second = the AI orb
-  for (let i = 0; i < CATEGORY_SLOTS; i++) {
-    cats.push(i === CATEGORY_SLOTS - 1 ? aiMatches[0] : findText(inner, CATEGORY_PLACEHOLDERS[i], file)[0]);
-  }
+  const cats = findCategorySlots(inner, file);
   const dates = DATE_PLACEHOLDERS.map((p) => findText(inner, p, file)[0]);
   const titles = TITLE_PLACEHOLDERS.map((p) => findText(inner, p, file)[0]);
   const lj = findText(inner, "Learning journal", file)[0];
