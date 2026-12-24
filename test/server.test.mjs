@@ -285,3 +285,13 @@ test("upload authenticates first, rejects unsupported types and preserves binary
   assert.equal(res.status, 200);
   assert.deepEqual(storeCalls, [["uploadImage", request.body]]);
 });
+
+test("upload accepts SVG and names the allowed types otherwise", async () => {
+  const body = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>');
+  const ok = await call({ method: "POST", path: "/api/images", headers: good({ "content-type": "image/svg+xml" }), body });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(storeCalls, [["uploadImage", body]]);
+  const bad = await call({ method: "POST", path: "/api/images", headers: good({ "content-type": "image/gif" }), body });
+  assert.equal(bad.status, 415);
+  assert.equal(JSON.parse(bad.text).error, "Choose a PNG, JPEG, WebP or SVG image.");
+});

@@ -5,6 +5,7 @@ import { isOrphan } from "../store/predicates.mjs";
 import { renderBody, VIDEO_SCRIPT } from "../templates/body.mjs";
 import { BODY_CSS } from "../templates/layout.mjs";
 import { MEDIA_ORIGIN } from "../store/media.mjs";
+import { categoryNameProblem } from "../templates/landing-art.mjs";
 
 const MAX_BODY_BYTES = 200000;
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -31,13 +32,13 @@ class BodyTooLarge extends Error {}
 
 // Localhost admin HTTP server. Returns an UNSTARTED http.Server.
 // Every request passes checkRequest (Host, Origin, secret) before any route runs.
-export function createAdminServer({ store, publish, secret, pageHtml }) {
+export function createAdminServer({ store, publish, secret, pageHtml, nameProblem = categoryNameProblem }) {
   pageHtml = pageHtml.replace("<!--preview-assets-->", `<style>${BODY_CSS}</style>${VIDEO_SCRIPT}`);
   // Save/Publish lock: while a Publish runs, Save and a second Publish get 409.
   const lock = { publishing: false };
   return http.createServer(async (req, res) => {
     try {
-      await handle(req, res, { store, publish, secret, pageHtml, lock });
+      await handle(req, res, { store, publish, secret, pageHtml, lock, nameProblem });
     } catch (err) {
       if (res.headersSent) {
         res.end();
@@ -48,7 +49,7 @@ export function createAdminServer({ store, publish, secret, pageHtml }) {
   });
 }
 
-async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
+async function handle(req, res, { store, publish, secret, pageHtml, lock, nameProblem }) {
   const url = new URL(req.url, "http://x");
   const path = url.pathname;
   const isPage = path === "/" && req.method === "GET";
@@ -89,8 +90,8 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
   if (path === "/api/images") {
     if (req.method !== "POST") return sendJson(res, 405, { error: "method not allowed" });
     if (lock.publishing) return sendJson(res, 409, LOCKED);
-    if (!["image/jpeg", "image/png", "image/webp"].includes(req.headers["content-type"])) {
-      return sendJson(res, 415, { error: "Choose a PNG, JPEG or WebP image." });
+    if (!["image/jpeg", "image/png", "image/webp", "image/svg+xml"].includes(req.headers["content-type"])) {
+      return sendJson(res, 415, { error: "Choose a PNG, JPEG, WebP or SVG image." });
     }
     const bytes = await readBytes(req, res, MAX_IMAGE_BYTES);
     if (!bytes) return;
@@ -126,7 +127,7 @@ async function handle(req, res, { store, publish, secret, pageHtml, lock }) {
     if (req.method === "GET") return sendJson(res, 200, await store.listSections());
     if (req.method === "POST") {
       if (lock.publishing) return sendJson(res, 409, LOCKED);
-      return saveSection(req, res, store);
+      return saveSection(req, res, store, nameProblem);
     }
     return sendJson(res, 405, { error: "method not allowed" });
   }
@@ -179,9 +180,13 @@ async function createPost(req, res, store) {
   return respondFromStore(res, () => store.savePost(body.value));
 }
 
-async function saveSection(req, res, store) {
+// A name that would run past its landing slot is refused here, before the store.
+async function saveSection(req, res, store, nameProblem) {
   const body = await readJson(req, res);
   if (!body) return;
+  const name = body.value?.name;
+  const problem = typeof name === "string" ? nameProblem(name.trim()) : null;
+  if (problem) return sendJson(res, 400, { error: problem });
   return respondFromStore(res, () => store.saveSection(body.value));
 }
 
