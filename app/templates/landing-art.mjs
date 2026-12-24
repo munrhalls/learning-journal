@@ -207,6 +207,34 @@ function arrowShape(d, strokeWidth) {
 
 // ---------- category name fit ----------
 
+// The mocks draw the boundary bottom to top with one cubic C followed by
+// smooth S segments. Find x at the row's descenders, where space is tightest.
+function seamX(seam, y) {
+  const [start, first, ...rest] = pairs(seam);
+  let a = start;
+  let b = first;
+  for (let i = 0; i < rest.length; i += 2) {
+    const c = rest[i];
+    const d = rest[i + 1];
+    if (y >= d[1]) {
+      const point = (axis, t) => {
+        const u = 1 - t;
+        return u ** 3 * a[axis] + 3 * u * u * t * b[axis] + 3 * u * t * t * c[axis] + t ** 3 * d[axis];
+      };
+      let low = 0, high = 1;
+      for (let j = 0; j < 16; j++) {
+        const mid = (low + high) / 2;
+        if (point(1, mid) > y) low = mid;
+        else high = mid;
+      }
+      return point(0, low);
+    }
+    a = d;
+    b = [2 * d[0] - c[0], 2 * d[1] - c[1]];
+  }
+  return a[0];
+}
+
 // A category name must fit its row at every size: from the row's x to the frame edge minus the
 // same 8 unit margin the journal titles use. The limit is the narrowest of the 7 sizes, in em, read
 // from the mocks once per design dir.
@@ -251,6 +279,8 @@ export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } 
   // 1. Locate every slot in the untouched mock, then replace from the end so indices stay valid.
   const heading = findText(inner, "Consolidations", file)[0];
   const cats = findCategorySlots(inner, file);
+  const black = need(inner, /<clipPath id="K"><path d="([^"]+)"\/><\/clipPath>/, file, "the black field clip (K)");
+  const seam = black[1].split(/\s*L/)[0];
   const dates = DATE_PLACEHOLDERS.map((p) => findText(inner, p, file)[0]);
   const titles = TITLE_PLACEHOLDERS.map((p) => findText(inner, p, file)[0]);
   const lj = findText(inner, "Learning journal", file)[0];
@@ -271,7 +301,11 @@ export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } 
   const rowsByY = [...cats].sort((a, b) => a.y - b.y);
   cats.forEach((slot, i) => {
     const cat = categories[i];
-    edits.push({ ...slot, text: cat ? `<text${slot.attrs}>${svgText(cat.name)}</text>` : "" });
+    // A reorder can put a long name in a narrower row. Keep its full text.
+    const room = Math.min(W, seamX(seam, slot.y + 0.3 * slot.fs)) - slot.x - 8;
+    const length = cat && textWidth(cat.name, slot.fs) > room
+      ? ` textLength="${r2(room)}" lengthAdjust="spacingAndGlyphs"` : "";
+    edits.push({ ...slot, text: cat ? `<text${slot.attrs}${length}>${svgText(cat.name)}</text>` : "" });
     if (!cat) edits.push({ ...chevrons[rowsByY.indexOf(slot)], text: "" });
   });
   const journal = view.journal;
@@ -314,7 +348,7 @@ export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } 
   categories.forEach((cat, i) => {
     const slot = cats[i];
     const x0 = Math.max(0, heading.x - 0.4 * slot.fs);
-    const x1 = Math.min(W - 4, Math.max(x0 + 44, slot.x + textWidth(cat.name, slot.fs) + 0.8 * slot.fs));
+    const x1 = Math.min(W - 4, Math.max(x0 + 44, Math.min(seamX(seam, slot.y), slot.x + textWidth(cat.name, slot.fs) + 0.8 * slot.fs)));
     const top = slot.y - 0.68 * rowPitch;
     hitsRows.push(link({ href: cat.href, label: cat.name, cls: "hk", shape: rect(x0, top, x1, top + rowPitch) }));
   });
@@ -380,13 +414,7 @@ export function renderLandingArt(size, view, { designDir = DEFAULT_DESIGN_DIR } 
   hits.push(link({ href: "/lessons", label: "Lessons", cls: "hk", shape: `<path d="${lessons[1]}" stroke-width="10" stroke-linejoin="round"/>` }));
 
   // 3. Page background past the frame (non-fit sizes): the seam continues straight on its end tangents.
-  let extender = "";
-  if (!fit) {
-    // The black clip K is bounded by the seam (up to its first line segment) and the frame edges.
-    const black = need(mock.inner, /<clipPath id="K"><path d="([^"]+)"\/><\/clipPath>/, file, "the black field clip (K)");
-    const seam = [null, black[1].split(/\s*L/)[0]];
-    extender = seamExtender(seam[1]);
-  }
+  const extender = fit ? "" : seamExtender(seam);
 
   // 4. Assemble. The mock's own CSS (minus frame sizes) goes under the size's media query.
   const css = mockCss(mock.style);

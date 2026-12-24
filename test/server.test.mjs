@@ -4,7 +4,7 @@ import http from "node:http";
 import { createAdminServer } from "../app/admin/server.mjs";
 
 const SECRET = "test-secret";
-const PAGE = "<!doctype html><title>admin</title><script></script><!--preview-assets-->";
+const PAGE = "<!doctype html><title>admin</title><p id=\"unpublished\" hidden></p><script></script><!--preview-assets-->";
 const POSTS = [{ id: 1, title: "first" }];
 
 let server;
@@ -294,4 +294,17 @@ test("upload accepts SVG and names the allowed types otherwise", async () => {
   const bad = await call({ method: "POST", path: "/api/images", headers: good({ "content-type": "image/gif" }), body });
   assert.equal(bad.status, 415);
   assert.equal(JSON.parse(bad.text).error, "Choose a PNG, JPEG, WebP or SVG image.");
+});
+
+test("reload remembers successful edits until Publish succeeds", async () => {
+  const page = async () => (await call({ path: `/?k=${SECRET}` })).text;
+  const post = (path) => call({ method: "POST", path, headers: jsonHeaders(), body: "{}" });
+  await post("/api/publish");
+  saveError = new Error("offline");
+  assert.equal((await post("/api/posts")).status, 500);
+  assert.match(await page(), /id="unpublished" hidden/);
+  assert.equal((await post("/api/posts")).status, 200);
+  assert.match(await page(), /id="unpublished">/);
+  await post("/api/publish");
+  assert.match(await page(), /id="unpublished" hidden/);
 });

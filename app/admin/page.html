@@ -47,6 +47,7 @@
   button.primary { color: #fff; background: #1a5fb4; border-color: #1a5fb4; }
   button:disabled { opacity: 0.5; cursor: default; }
   #status-line { min-height: 1.4em; margin: 12px 0; }
+  #list, #orphans, #status-line { overflow-wrap: anywhere; }
   #list, #orphans { list-style: none; padding: 0; margin: 0; }
   #list li + li, #orphans li + li { margin-top: 6px; }
   #list button, #orphans button { display: block; width: 100%; text-align: left; }
@@ -207,7 +208,7 @@
 
   var IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
   var cleanState = "";
-  var unpublished = false;
+  var unpublished = !unpublishedLine.hidden;
   var currentId = null;
   var sections = [];
   var listedPosts = [];
@@ -232,7 +233,8 @@
   function setBusy(busy) {
     isBusy = busy;
     addImageBtn.disabled = busy;
-    bodyInput.readOnly = busy;
+    titleInput.readOnly = dateInput.readOnly = bodyInput.readOnly = busy;
+    sectionSelect.disabled = statusSelect.disabled = busy;
     newBtn.disabled = busy;
     list.inert = orphanList.inert = busy;
     saveBtn.disabled = busy;
@@ -310,6 +312,10 @@
     return formState() !== cleanState;
   }
 
+  function hasCategoryEdits() {
+    return pendingCategoryNames.size > 0 || catName.value.trim() !== "";
+  }
+
   function confirmDiscard() {
     return !isDirty() || window.confirm("Discard unsaved changes?");
   }
@@ -320,7 +326,7 @@
   }
 
   window.addEventListener("beforeunload", function (event) {
-    if (isDirty() || unpublished) {
+    if (isDirty() || hasCategoryEdits() || unpublished || isBusy) {
       event.preventDefault();
       event.returnValue = "";
     }
@@ -738,6 +744,7 @@
   });
 
   publishBtn.addEventListener("click", function () {
+    if (hasCategoryEdits() && !window.confirm("Unsaved category names will not be published. Publish anyway?")) return;
     if (isDirty() && !window.confirm("This post has unsaved changes. They will NOT be published. Publish anyway?")) return;
     setBusy(true);
     setMessage("Publishing…");
